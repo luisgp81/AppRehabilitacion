@@ -31,6 +31,7 @@ function loadSettings() {
 function saveSettings(s) { try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(s)); } catch (e) { /* sin almacenamiento */ } }
 
 const MODES = [
+  { id: 'historia', label: 'MODO HISTORIA', desc: '¿Quién ha robado el trofeo? Escenas, rivales y tu propia sombra.' },
   { id: 'arcade', label: 'ARCADE · 1 JUGADOR', desc: 'Derrota a los otros dos y llévate el bonus.' },
   { id: 'calle', label: 'MODO CALLE · BEAT EM UP', desc: 'Limpia el paseo marítimo de macarras. Prueba de la fase 1.' },
   { id: 'versus', label: 'VERSUS · 2 JUGADORES', desc: 'Mismo teclado o mandos. Que gane el mejor.' },
@@ -99,21 +100,7 @@ class Game {
     const i = this.menuInput();
     if (i.ok || this.tapped) { this.tapped = false; Audio8.unlock(); Audio8.play('coin'); Audio8.music('menu'); this.go('menu'); }
   }
-  draw_title(ctx) {
-    Stage.draw(ctx, this.frame);
-    ctx.fillStyle = 'rgba(10,5,25,0.45)'; ctx.fillRect(0, 0, W, H);
-    CHARS.forEach((ch, i) => {
-      const f = { t: this.frame + i * 20, state: 'idle', x: 0, facing: 1, guarding: false };
-      drawFighterAt(ctx, ch.look, 170 + i * 150, 336, targetPose(f), i === 2 ? -1 : 1, this.frame, { scale: 0.78, state: 'idle' });
-    });
-    Stage.drawCrowd(ctx, this.frame, 0.3);
-    const bob = Math.sin(this.frame * 0.05) * 3;
-    comicText(ctx, 'SELECCIÓN', W / 2, 46 + bob, 34, '#f4c20d');
-    comicText(ctx, 'ARCADE', W / 2, 88 + bob, 40, '#e8423a');
-    txt(ctx, 'COMBATE EN MÁLAGA', W / 2, 120, 11, '#ffffff');
-    if (Math.floor(this.frame / 30) % 2 === 0) txt(ctx, 'PULSA ENTER / J / TOCA', W / 2, 142, 9, '#9bf0ff');
-    txt(ctx, 'Fan game original · sin marcas oficiales', W / 2, 352, 6, '#bbb', 'center', false);
-  }
+  draw_title(ctx) { Screens.title(this, ctx); }
 
   // ── MENÚ ──
   upd_menu() {
@@ -133,7 +120,7 @@ class Game {
     this.drawDimStage(ctx, 0.62);
     comicText(ctx, 'SELECCIÓN ARCADE', W / 2, 36, 22, '#f4c20d');
     MODES.forEach((m, i) => {
-      const y = 76 + i * 32, sel = i === this.menuIdx;
+      const y = 70 + i * 28, sel = i === this.menuIdx;
       ctx.fillStyle = sel ? 'rgba(232,66,58,0.9)' : 'rgba(20,12,40,0.85)';
       ctx.fillRect(150, y - 14, 340, 28);
       ctx.strokeStyle = sel ? '#f4c20d' : '#4b3a78'; ctx.lineWidth = 2; ctx.strokeRect(150, y - 14, 340, 28);
@@ -225,7 +212,11 @@ class Game {
       });
       if (pg === 3) {
         const lines = wrap(ctx, 'Luis: equilibrado. Juan Carlos: más vida y daño, más lento. Sebas: rápido y saltarín, menos vida.', 560, 8);
-        lines.forEach((l, j) => txt(ctx, l, W / 2, 240 + j * 14, 8, '#9bf0ff', 'center', false));
+        lines.forEach((l, j) => txt(ctx, l, W / 2, 200 + j * 14, 8, '#9bf0ff', 'center', false));
+        comicText(ctx, 'TÉCNICAS AVANZADAS', W / 2, 238, 11, '#f4c20d');
+        [['AGARRE', 'Adelante/atrás + PUÑO de cerca (escapa con PUÑO)'], ['PARADA PERFECTA', 'Toca ATRÁS justo antes del golpe'],
+         ['CONTRAATAQUE', 'ESPECIAL mientras bloqueas (media barra)'], ['CARGA DE ENERGÍA', 'Mantén PUÑO + PATADA'], ['DESESPERACIÓN', 'Con poca vida, el SUPER pega más']]
+          .forEach((r, j) => { txt(ctx, r[0], 40, 258 + j * 15, 7, '#ff9b6b', 'left', false); txt(ctx, r[1], 600, 258 + j * 15, 7, '#fff', 'right', false); });
       }
     }
     txt(ctx, `PÁGINA ${pg + 1}/4 · IZQ/DER PASAR · ESC VOLVER`, W / 2, 344, 7, '#bbb', 'center', false);
@@ -252,6 +243,7 @@ class Game {
       if (i.ok) {
         s.done = true; Audio8.play('confirm'); Audio8.say(CHARS[s.idx].name.toLowerCase());
         if (this.mode === 'arcade') { this.beginArcade(); return; }
+        if (this.mode === 'historia') { Story.begin(this, s.idx); return; }
         if (this.mode === 'calle') { this.beginCalle(s.idx); return; }
         if (this.selStep === 0) { this.selStep = 1; this.sel[1].idx = (s.idx + 1) % 3; }
         else { this.beginMatch(this.sel[0].idx, this.sel[1].idx); return; }
@@ -269,11 +261,12 @@ class Game {
   }
   draw_select(ctx) {
     this.drawDimStage(ctx, 0.7);
-    const titles = { calle: 'MODO CALLE', arcade: 'ARCADE', versus: 'VERSUS', cpu: 'CPU VS CPU', training: 'ENTRENAMIENTO' };
+    const titles = { historia: 'MODO HISTORIA', calle: 'MODO CALLE', arcade: 'ARCADE', versus: 'VERSUS', cpu: 'CPU VS CPU', training: 'ENTRENAMIENTO' };
+    Screens.selectBackdrop(this, ctx);
     comicText(ctx, 'ELIGE LUCHADOR', W / 2, 24, 18, '#f4c20d');
     txt(ctx, titles[this.mode], W / 2, 46, 8, '#9bf0ff', 'center', false);
     const solo = this.mode !== 'versus';
-    const lbl = solo && this.mode !== 'arcade' && this.mode !== 'calle' ? (this.selStep === 0 ? (this.mode === 'training' ? 'TÚ' : 'CPU 1') : (this.mode === 'training' ? 'SPARRING' : 'CPU 2')) : null;
+    const lbl = solo && !['arcade', 'calle', 'historia'].includes(this.mode) ? (this.selStep === 0 ? (this.mode === 'training' ? 'TÚ' : 'CPU 1') : (this.mode === 'training' ? 'SPARRING' : 'CPU 2')) : null;
     // tarjetas
     CHARS.forEach((ch, k) => {
       const x = 200 + k * 80, y = 262;
@@ -284,7 +277,7 @@ class Game {
     });
     this.sel.forEach((s, side) => {
       if (solo && side !== this.selStep && !s.done) return;
-      if ((this.mode === 'arcade' || this.mode === 'calle') && side === 1) return;
+      if (['arcade', 'calle', 'historia'].includes(this.mode) && side === 1) return;
       const x = 200 + s.idx * 80, y = 262;
       const col = side === 0 ? '#e8423a' : '#2f7bf0';
       if (!s.done || Math.floor(this.frame / 6) % 2 || true) { ctx.strokeStyle = col; ctx.lineWidth = 4; ctx.strokeRect(x - 36 + side * 2, y - 36 + side * 2, 72 - side * 4, 72 - side * 4); }
@@ -294,9 +287,9 @@ class Game {
       const L = (side === 1 && this.sel[0].idx === s.idx) ? Object.assign({}, ch.look, ch.alt, { isAlt: true }) : ch.look;
       const px = side === 0 ? 92 : 548;
       const f = { t: this.frame, state: s.done ? 'win' : 'idle', x: 0, facing: 1, guarding: false };
-      drawFighterAt(ctx, L, px, 212, targetPose(f), side === 0 ? 1 : -1, this.frame, { scale: 0.78, expr: s.done ? 'win' : 'normal', state: s.done ? 'win' : 'idle' });
-      txt(ctx, ch.name, px, 228, 10, ch.color);
-      txt(ctx, ch.title + ' · ' + ch.style.toUpperCase(), px, 244, 6, '#fff', 'center', false);
+      ctx.fillStyle = 'rgba(12,7,24,0.75)'; ctx.fillRect(px - 84, 214, 168, 38);
+      txt(ctx, ch.name, px, 226, 10, ch.color);
+      txt(ctx, ch.title + ' · ' + ch.style.toUpperCase(), px, 242, 6, '#fff', 'center', false);
       if (s.done) txt(ctx, '¡LISTO!', px, 70, 10, '#5effa0');
     });
     const cur = CHARS[this.sel[solo ? this.selStep : 0].idx];
@@ -330,13 +323,14 @@ class Game {
     this.ctrls[0].virtual = null; this.ctrls[1].virtual = null;
     this.ai = [null, null];
     const diff = this.settings.difficulty;
-    if (this.mode === 'arcade') {
-      const lvl = this.ladder.stage === 1 ? ({ easy: 'normal', normal: 'hard', hard: 'hard' })[diff] : diff;
+    if (this.mode === 'arcade' || this.mode === 'historia') {
+      const lvl = this.ladder.stage >= 1 ? ({ easy: 'normal', normal: 'hard', hard: 'hard' })[diff] : diff;
       this.ai[1] = new AI(this.f2, lvl, RNG);
     } else if (this.mode === 'cpu') { this.ai[0] = new AI(this.f1, diff, RNG); this.ai[1] = new AI(this.f2, diff, RNG); }
     else if (this.mode === 'training') this.ai[1] = new AI(this.f2, 'dummy', RNG);
     this.round = 1; this.draws = 0;
     this.vsQuote = [pickR(c1.quotes.intro), pickR(c2.quotes.intro)];
+    this.rival = rivalLines(c1, c2);
     Audio8.music('fight');
     this.go('vs');
   }
@@ -347,26 +341,7 @@ class Game {
     if (this.st === 10) Audio8.say(`${this.f1.ch.name} contra ${this.f2.ch.name}`);
     if (this.st > 170 || (i.ok && this.st > 20)) this.startRound();
   }
-  draw_vs(ctx) {
-    ctx.fillStyle = '#0c0718'; ctx.fillRect(0, 0, W, H);
-    const k = Math.min(1, this.st / 20);
-    ctx.fillStyle = '#7a1f2b'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(W * 0.56 * k, 0); ctx.lineTo(W * 0.44 * k, H); ctx.lineTo(0, H); ctx.fill();
-    ctx.fillStyle = '#1b3b7a'; ctx.beginPath(); ctx.moveTo(W, 0); ctx.lineTo(W - W * 0.44 * k, 0); ctx.lineTo(W - W * 0.56 * k, H); ctx.lineTo(W, H); ctx.fill();
-    const f = { t: this.frame, state: 'idle', x: 0, facing: 1, guarding: false };
-    drawFighterAt(ctx, this.f1.look, -60 + 220 * k, 350, targetPose(f), 1, this.frame, { scale: 1.45, anim: 'intro' });
-    drawFighterAt(ctx, this.f2.look, W + 60 - 220 * k, 350, targetPose(f), -1, this.frame, { scale: 1.45, anim: 'intro' });
-    const s = 1 + Math.max(0, (30 - this.st) / 10);
-    ctx.save(); ctx.translate(W / 2, H / 2 - 20); ctx.scale(s, s); comicText(ctx, 'VS', 0, 0, 48, '#f4c20d'); ctx.restore();
-    txt(ctx, this.f1.ch.name, 20, 24, 14, '#fff', 'left'); txt(ctx, this.f2.ch.name, W - 20, 24, 14, '#fff', 'right');
-    if (this.st > 30) {
-      [[this.vsQuote[0], 24, 'left', 60], [this.vsQuote[1], W - 24, 'right', 300]].forEach(([q, x, al, y]) => {
-        const lines = wrap(ctx, '"' + q + '"', 250, 7);
-        ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(al === 'left' ? 14 : W - 274, y - 10, 260, lines.length * 12 + 10);
-        lines.forEach((l, j) => txt(ctx, l, x, y + j * 12, 7, '#fff', al, false));
-      });
-    }
-    if (this.mode === 'arcade') txt(ctx, `COMBATE ${this.ladder.stage + 1}/2`, W / 2, 24, 9, '#9bf0ff');
-  }
+  draw_vs(ctx) { Screens.vs(this, ctx); }
 
   // ── COMBATE ──
   startRound() {
@@ -501,12 +476,14 @@ class Game {
       if (this.ai[0]) this.ai[0].update(this, f2);
       if (this.ai[1]) this.ai[1].update(this, f1);
     }
+    FightPlus.pre(this, f1, f2);
     if (this.phase === 'fight' || this.phase === 'ko' || this.phase === 'end') {
       f1.update(f2); f2.update(f1);
     }
     for (const f of [f1, f2]) FxPro.statusTick(f, this.fx, f.x, GROUND - f.y - 112 * f.s, 112 * f.s);
     f1.physics(); f2.physics();
-    this.separate();
+    FightPlus.post(this, f1, f2);
+    if (f1.state !== 'grab' && f2.state !== 'grab') this.separate();
     for (const [a, b] of [[f1, f2], [f2, f1]]) {
       if (GROUND_FREE.includes(a.state) || a.state === 'land' || a.state === 'intro') a.facing = b.x >= a.x ? 1 : -1;
     }
@@ -564,6 +541,7 @@ class Game {
         hits.push([a, d, m, { x: (Math.max(hb.l, hu.l) + Math.min(hb.r, hu.r)) / 2, y: (Math.max(hb.b, hu.b) + Math.min(hb.t, hu.t)) / 2, last: a.hitsDone + 1 >= maxH }]);
       }
     }
+    FightPlus.trade(this, hits);
     for (const [a, d, m, info] of hits) { a.hitsDone++; a.lastHitF = a.mf; a.hasHit = true; this.applyHit(a, d, m, info); }
   }
   updateProjectiles() {
@@ -588,6 +566,7 @@ class Game {
     for (const a of ps) for (const b of ps) {
       if (a === b || a.owner === b.owner || a.life <= 0 || b.life <= 0 || a.kind === 'beam' && b.kind === 'beam') continue;
       if (overlap(this.projBox(a), this.projBox(b))) {
+        if (a.id < b.id) FightPlus.clash(this, a, b);
         if (!a.isSuper) { a.life = 0; this.fx.spark(a.x, GROUND - a.y, '#fff', 12); Audio8.play('block'); }
         if (!b.isSuper) b.life = 0;
       }
@@ -612,6 +591,7 @@ class Game {
   applyHit(a, d, m, info) {
     const sx = info.x, sy = GROUND - info.y;
     const dir = info.dir || a.facing;
+    if (FightPlus.parry(this, a, d, m, info)) return 'parry';
     if (d.canBlock(m.guard)) {
       d.state = 'blockstun'; d.stun = m.blockstun; d.t = 0; d.move = null;
       d.hp -= (m.chip || 0);
@@ -712,6 +692,7 @@ class Game {
     FxPro.drawGhosts(ctx);
     const order = (f2.state === 'attack' && f1.state !== 'attack') ? [f1, f2] : [f2, f1];
     for (const f of order) {
+      FightPlus.drawBehind(ctx, this, f);
       if (FxPro.trails(f)) FxPro.trail(f, f.x, GROUND - f.y, this.visFacing(f), 109 * (f.look.height || 1.78), f.ch.color, this.frame);
       this.drawFighter(ctx, f);
     }
@@ -720,6 +701,7 @@ class Game {
     ctx.restore();
     Stage.drawCrowd(ctx, this.frame, this.phase === 'ko' ? 1 : (this.combos[0] || this.combos[1]) ? 0.7 : 0.25);
     if (fr) this.drawCutIn(ctx);
+    FightPlus.drawIntro(ctx, this);
     this.drawHUD(ctx);
     this.drawPhaseText(ctx);
   }
@@ -739,9 +721,10 @@ class Game {
     if (f.state === 'attack' && f.move && f.move.anim === 'rush') this.drawRushFx(ctx, f);
     if (f.state === 'attack' && f.move && f.move.id === 'dp' && f.isActive()) this.drawDpFx(ctx, f);
     const t0 = performance.now();
+    if (f.shadow && 'filter' in ctx) { ctx.filter = 'brightness(0.55) saturate(1.7) hue-rotate(250deg) contrast(1.2)'; FxPro.aura(ctx, f.x, GROUND - f.y, 112 * f.s, '#8a2be2', this.frame, 0.5); }
     FxPro.drawStatus(ctx, f, () => drawFighterAt(ctx, f.look, f.x, GROUND - f.y, f.pose, this.visFacing(f), this.frame, { glow, expr, state: f.state, flash: f.flash > 0, fighter: f }), f.x, GROUND - f.y - 112 * f.s, 112 * f.s, this.frame);
     if (!TEST) SpriteRig.sample(performance.now() - t0);
-    if (useFilter) ctx.filter = 'none';
+    if (useFilter || f.shadow) ctx.filter = 'none';
     ctx.globalAlpha = 1;
     if (PARAMS.has('boxes')) this.drawBoxes(ctx, f);
   }
@@ -874,7 +857,7 @@ class Game {
   }
 
   // ── PAUSA ──
-  pauseRows() { return ['CONTINUAR', 'CONTROLES', this.mode === 'arcade' ? 'RENDIRSE' : 'SELECCIÓN', 'MENÚ PRINCIPAL']; }
+  pauseRows() { return ['CONTINUAR', 'CONTROLES', ['arcade', 'historia'].includes(this.mode) ? 'RENDIRSE' : 'SELECCIÓN', 'MENÚ PRINCIPAL']; }
   upd_pause() {
     const i = this.menuInput(), rows = this.pauseRows();
     if (i.up) { this.paused.idx = (this.paused.idx + rows.length - 1) % rows.length; Audio8.play('select'); }
@@ -903,9 +886,9 @@ class Game {
 
   // ── RESULTADO ──
   resultRows() {
-    if (this.mode === 'arcade') {
+    if (this.mode === 'arcade' || this.mode === 'historia') {
       const won = this.matchWinner === this.f1;
-      if (won) return [this.ladder.stage >= 1 ? 'VER FINAL' : 'SIGUIENTE RIVAL'];
+      if (won) return [this.ladder.stage >= this.ladder.opps.length - 1 ? 'VER FINAL' : this.ladder.story ? 'SIGUIENTE CAPÍTULO' : 'SIGUIENTE RIVAL'];
       return ['CONTINUAR', 'RENDIRSE'];
     }
     return ['REVANCHA', 'SELECCIÓN', 'MENÚ'];
@@ -920,6 +903,8 @@ class Game {
     const r = rows[this.resIdx];
     const L = this.ladder;
     if (r === 'SIGUIENTE RIVAL') { L.stage++; this.beginMatch(L.me, L.opps[L.stage]); }
+    else if (r === 'SIGUIENTE CAPÍTULO') { L.stage++; Story.fight(this); }
+    else if (r === 'CONTINUAR' && L.story) { L.continues++; Audio8.play('coin'); Story.fight(this); }
     else if (r === 'VER FINAL') { Audio8.music('win'); this.go('ending'); }
     else if (r === 'CONTINUAR') { L.continues++; Audio8.play('coin'); this.beginMatch(L.me, L.opps[L.stage]); }
     else if (r === 'RENDIRSE') { Audio8.music('menu'); this.go('title'); }
@@ -949,6 +934,9 @@ class Game {
       txt(ctx, r, 425, y, 9, '#fff', 'center', false);
     });
   }
+  // ── HISTORIA (js/story.js) ──
+  upd_story() { Story.upd(this); }
+  draw_story(ctx) { Story.draw(this, ctx); }
   // ── FINAL ARCADE ──
   upd_ending() { const i = this.menuInput(); if (this.st > 60 && i.ok) { Audio8.music('menu'); this.go('title'); } }
   draw_ending(ctx) {
@@ -960,9 +948,13 @@ class Game {
       sebas: 'Sebas gana y abre un videoclub en el Soho malagueño. Primera norma: rebobinar antes de devolver. Segunda: subir el volumen.',
     };
     const f = { t: this.st, state: 'win', x: 0, facing: 1, guarding: false };
-    drawFighterAt(ctx, ch.look, W / 2, 330, targetPose(f), 1, this.frame, { scale: 1.0, expr: 'win', state: 'win' });
-    comicText(ctx, '¡CAMPEÓN DE MÁLAGA!', W / 2, 40, 18, '#f4c20d');
-    wrap(ctx, endings[ch.id], 520, 8).forEach((t, j) => txt(ctx, t, W / 2, 74 + j * 14, 8, '#fff'));
+    const art = typeof EndArt !== 'undefined' && EndArt.img(ch.id);
+    if (art) { const h = H, w = art.width * h / art.height; ctx.drawImage(art, (W - w) / 2, 0, w, h); ctx.fillStyle = 'rgba(5,0,20,0.55)'; ctx.fillRect(0, 0, W, 150); }
+    else if (this.ladder.story) Screens.portrait(ctx, ch, W / 2, H, 260, false, {});
+    else drawFighterAt(ctx, ch.look, W / 2, 330, targetPose(f), 1, this.frame, { scale: 1.0, expr: 'win', state: 'win' });
+    ctx.fillStyle = 'rgba(5,0,20,0.7)'; ctx.fillRect(40, 20, W - 80, 122);
+    comicText(ctx, this.ladder.story ? '¡CASO RESUELTO!' : '¡CAMPEÓN DE MÁLAGA!', W / 2, 40, 18, '#f4c20d');
+    wrap(ctx, this.ladder.story ? STORY[ch.id].end : endings[ch.id], 520, 8).forEach((t, j) => txt(ctx, t, W / 2, 74 + j * 14, 8, '#fff'));
     txt(ctx, `Continuaciones usadas: ${this.ladder.continues}`, W / 2, 130, 7, '#9bf0ff');
     if (this.st > 60) txt(ctx, 'FIN · PULSA ENTER', W / 2, 346, 8, '#bbb');
     if (this.frame % 6 === 0) this.fx.icons(RNG() * W, 0, 'star', 1);

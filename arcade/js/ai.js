@@ -49,14 +49,16 @@ class AI {
         if (this.r() < c.block) this.pick([[3, () => this.doAct('block', { dir: -1, dur: 26 })], [2, () => this.doAct('jump', { dir: 1, up: true, dur: 4 })], [1, () => !game.hasProjectile(f) ? this.doAct('press', { btn: 's', dur: 2 }) : this.doAct('block', { dir: -1, dur: 26 })]]);
       }
       if (seen.state === 'attack' && seen.move && seen.mf <= seen.move.startup + 2 && d < 150 && this.once('a' + seen.serial)) {
-        if (this.r() < c.block) this.doAct('block', { dir: -1, down: seen.move.guard === 'low' ? this.r() < c.low + 0.2 : (seen.move.guard === 'overhead' ? false : this.r() < 0.3), dur: 18 });
+        if (this.level === 'hard' && this.r() < 0.18) this.doAct('parry', { dur: 3 }); // parada perfecta
+        else if (this.r() < c.block) this.doAct('block', { dir: -1, down: seen.move.guard === 'low' ? this.r() < c.low + 0.2 : (seen.move.guard === 'overhead' ? false : this.r() < 0.3), dur: 18 });
       }
       if ((seen.state === 'jump' || (seen.state === 'attack' && seen.move && seen.move.kind === 'air')) && d < 150 && seen.y > 20 && this.once('j' + seen.jserial)) {
         if (this.r() < c.aa) this.doAct('press', { btn: 's', dir: -1, dur: 2 });
         else if (this.r() < c.block) this.doAct('block', { dir: -1, dur: 24 });
       }
     }
-    // 3) Plan ofensivo/neutral
+    if (f.state === 'blockstun' && f.meter >= 50 && this.level !== 'easy' && this.once('gc' + f.t + opp.moveSerial) && this.r() < 0.06) this.doAct('press', { btn: 's', dur: 2 });
+        // 3) Plan ofensivo/neutral
     if (!this.act && free) {
       if (--this.wait > 0) { this.doAct('idle', { dur: 1 }); }
       else {
@@ -65,6 +67,8 @@ class AI {
         if (f.meter >= 200 && d < 120 && this.r() < c.super * 0.6) this.doAct('ultra', { dur: 2 });
         else if (f.meter >= 100 && d < 230 && this.r() < c.super * 0.5) this.r() < 0.5 ? this.doAct('press', { btn: 's', down: true, dur: 2 }) : this.doAct('super2', { dur: 2 });
         else if (d < 95) this.pick([
+          [d < 58 * f.s ? 1.4 * ag : 0, () => this.doAct('press', { btn: 'p', dir: 1, dur: 2 })], // agarre
+          [f.meter < 100 && d > 70 ? 0.3 : 0, () => this.doAct('charge', { dur: 40 })],
           [3 * ag, () => this.doAct('press', { btn: 'p', dur: 1 })],
           [1.5 * ag, () => this.doAct('press', { btn: 'p', down: true, dur: 1 })],
           [1.5 * ag, () => this.doAct('press', { btn: 'k', down: true, dur: 1 })],
@@ -100,6 +104,8 @@ class AI {
       if (a.kind === 'backdash') { if (a.t === 0 || a.t === 3) v[back] = true; }
       else if (a.kind === 'ultra') { if (a.t === 0) { v.p = v.k = v.s = true; } }
       else if (a.kind === 'super2') { if (a.t === 0) { v.k = v.s = true; } }
+      else if (a.kind === 'charge') { v.p = v.k = true; }
+      else if (a.kind === 'parry') { if (a.t === 1) v[back] = true; }
       else {
         if (a.dir > 0) v[fwd] = true; else if (a.dir < 0) v[back] = true;
         if (a.down) v.down = true;

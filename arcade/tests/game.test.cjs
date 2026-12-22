@@ -136,7 +136,7 @@ async function main() {
   await test('Menús: opciones (persisten), controles (4 páginas) y volver', async open => {
     const p = await open();
     await p.step(5); await p.tap('Enter');
-    for (let i = 0; i < 5; i++) await p.tap('KeyS');
+    for (let i = 0; i < 6; i++) await p.tap('KeyS');
     await p.tap('Enter');
     assert(await p.g(() => SA.game.screen) === 'options', 'no entra en opciones');
     await p.tap('KeyD'); // dificultad normal → difícil
@@ -157,7 +157,7 @@ async function main() {
 
   await test('Entrenamiento: andar, puño conecta y el sparring recibe daño', async open => {
     const p = await open();
-    await toFight(p, 4, [0, 1]); // Luis vs Juan Carlos
+    await toFight(p, 5, [0, 1]); // Luis vs Juan Carlos
     const st0 = await p.g(() => ({ ph: SA.game.phase, x: SA.game.f1.x, mode: SA.game.mode, n2: SA.game.f2.ch.id }));
     assert(st0.ph === 'fight' && st0.mode === 'training' && st0.n2 === 'jc', JSON.stringify(st0));
     await p.hold(['KeyD'], 35);
@@ -172,7 +172,7 @@ async function main() {
 
   await test('Especial con botón SP: proyectil que viaja e impacta', async open => {
     const p = await open();
-    await toFight(p, 4, [0, 0]);
+    await toFight(p, 5, [0, 0]);
     await p.tap('KeyL', 2, 14);
     const pr = await p.g(() => SA.game.projectiles.map(x => ({ fx: x.fx, x: x.x })));
     assert(pr.length === 1 && pr[0].fx === 'euro', 'sin proyectil ' + JSON.stringify(pr));
@@ -185,7 +185,7 @@ async function main() {
 
   await test('Inputs clásicos: 236+P proyectil y 623+P antiaéreo', async open => {
     const p = await open();
-    await toFight(p, 4, [2, 0]); // Sebas vs Luis
+    await toFight(p, 5, [2, 0]); // Sebas vs Luis
     const k = p.keyboard;
     await k.down('KeyS'); await p.step(2); await k.down('KeyD'); await p.step(2); await k.up('KeyS'); await p.step(2);
     await p.tap('KeyJ', 1, 1); await k.up('KeyD'); await p.step(14);
@@ -203,7 +203,7 @@ async function main() {
 
   await test('Combo: puño cancelado en embestida suma 2+ golpes', async open => {
     const p = await open();
-    await toFight(p, 4, [1, 0]); // JC vs Luis
+    await toFight(p, 5, [1, 0]); // JC vs Luis
     await p.hold(['KeyD'], 40);
     await p.keyboard.down('KeyJ'); await p.step(1); await p.keyboard.up('KeyJ'); await p.step(4);
     await p.keyboard.down('KeyD'); await p.keyboard.down('KeyL'); await p.step(2); await p.keyboard.up('KeyL'); await p.keyboard.up('KeyD');
@@ -215,7 +215,7 @@ async function main() {
 
   await test('Super (SP+abajo con barra llena): cinemática y multi-impacto', async open => {
     const p = await open();
-    await toFight(p, 4, [0, 1]);
+    await toFight(p, 5, [0, 1]);
     await p.hold(['KeyD'], 20);
     await p.keyboard.down('KeyS'); await p.step(1); await p.tap('KeyL', 2, 0); await p.keyboard.up('KeyS');
     const fr = await p.g(() => ({ fz: SA.game.freezeT, m: SA.game.f1.move && SA.game.f1.move.id }));
@@ -230,7 +230,7 @@ async function main() {
 
   await test('Combo arcade: puño, puño, patada → remate que lanza (3+ golpes)', async open => {
     const p = await open();
-    await toFight(p, 4, [0, 1]);
+    await toFight(p, 5, [0, 1]);
     await p.hold(['KeyD'], 34);
     const seen = new Set();
     const watch = async n => { for (let i = 0; i < n; i++) { await p.step(1); const m = await p.g(() => SA.game.f1.move && SA.game.f1.move.id); if (m) seen.add(m); } };
@@ -245,7 +245,7 @@ async function main() {
 
   await test('Super 2 (K+SP): embestida multigolpe que gasta 1 barra', async open => {
     const p = await open();
-    await toFight(p, 4, [2, 0]);
+    await toFight(p, 5, [2, 0]);
     await p.hold(['KeyD'], 20);
     await p.keyboard.down('KeyK'); await p.keyboard.down('KeyL'); await p.step(2); await p.keyboard.up('KeyK'); await p.keyboard.up('KeyL');
     const st = await p.g(() => ({ m: SA.game.f1.move && SA.game.f1.move.id, supers: SA.game.f1.stats.supers }));
@@ -258,7 +258,7 @@ async function main() {
 
   await test('Golpe Final (P+K+SP): cinemática de 9 impactos y KO especial', async open => {
     const p = await open();
-    await toFight(p, 4, [1, 2]);
+    await toFight(p, 5, [1, 2]);
     await p.hold(['KeyD'], 30);
     for (const k of ['KeyJ', 'KeyK', 'KeyL']) await p.keyboard.down(k);
     await p.step(2); for (const k of ['KeyJ', 'KeyK', 'KeyL']) await p.keyboard.up(k);
@@ -274,7 +274,7 @@ async function main() {
     await p.close();
     // KO con golpe final en versus
     const q = await open();
-    await toFight(q, 2, []);
+    await toFight(q, 3, []);
     await q.tap('KeyJ'); await q.tap('Numpad1'); await q.step(40); await waitFight(q);
     await q.g(() => { const g = SA.game; g.f1.meter = 200; g.f2.hp = 150; g.f2.x = g.f1.x + 90; });
     for (const k of ['KeyJ', 'KeyK', 'KeyL']) await q.keyboard.down(k);
@@ -290,12 +290,13 @@ async function main() {
 
   await test('Versus 2P: bloqueo alto, barrido rompe guardia de pie, guardia agachada lo para', async open => {
     const p = await open();
-    await toFight(p, 2, []); // versus: cada jugador confirma con su botón
+    await toFight(p, 3, []); // versus: cada jugador confirma con su botón
     await p.tap('KeyJ'); await p.tap('Numpad1'); await p.step(40);
     await waitFight(p);
     assert(await p.g(() => SA.game.screen === 'fight' && SA.game.phase === 'fight' && !SA.game.ai[0] && !SA.game.ai[1]), 'versus no arranca sin IA');
     await p.hold(['KeyD'], 38);
     await p.keyboard.down('ArrowRight'); // P2 mira a la izquierda: atrás = derecha
+    await p.step(14); // mantener atrás = bloqueo normal (tocarlo justo antes sería parada perfecta)
     await p.tap('KeyJ', 1, 8);
     let r = await p.g(() => ({ b: SA.game.f2.stats.blocks, hp: SA.game.f2.hp, max: SA.game.f2.maxHp }));
     assert(r.b === 1 && r.hp === r.max, 'no bloquea el puño ' + JSON.stringify(r));
@@ -315,7 +316,7 @@ async function main() {
 
   await test('Pausa: ESC pausa y reanuda', async open => {
     const p = await open();
-    await toFight(p, 4, [0, 0]);
+    await toFight(p, 5, [0, 0]);
     await p.tap('Escape');
     assert(await p.g(() => SA.game.screen) === 'pause', 'no pausa');
     await p.shot('t09-pause');
@@ -328,7 +329,7 @@ async function main() {
     await test(`CPU vs CPU (${diff}): el combate termina con ganador y sin errores`, async open => {
       const p = await open();
       await p.evaluate(d => { SA.game.settings.difficulty = d; }, diff);
-      await toFight(p, 3, [diff === 'hard' ? 2 : 0, diff === 'easy' ? 1 : 2]);
+      await toFight(p, 4, [diff === 'hard' ? 2 : 0, diff === 'easy' ? 1 : 2]);
       let screen, frames = 0, sawSpecial = false;
       while (frames < 60 * 60 * 6) {
         await p.step(300); frames += 300;
@@ -348,7 +349,7 @@ async function main() {
 
   await test('Arcade completo: ganar 2 combates y ver el final', async open => {
     const p = await open();
-    await toFight(p, 0, [0]);
+    await toFight(p, 1, [0]);
     for (let stage = 0; stage < 2; stage++) {
       for (let round = 0; round < 2; round++) {
         // se deja al rival a 1 de vida y se remata con un proyectil
@@ -389,7 +390,7 @@ async function main() {
 
   await test('Modo Calle: entra desde el menú, llegan enemigos, el combo pega y la pausa funciona', async open => {
     const p = await open();
-    await toFight(p, 1, []);
+    await toFight(p, 2, []);
     await p.tap('KeyJ'); // Luis
     assert(await p.g(() => SA.game.screen) === 'calle', 'no entra en el modo Calle');
     await p.step(100);
@@ -413,7 +414,7 @@ async function main() {
 
   await test('Modo Calle: objetos rompibles, arma, ataque hacia atrás y bonus del cajero', async open => {
     const p = await open();
-    await toFight(p, 1, []);
+    await toFight(p, 2, []);
     await p.tap('KeyJ'); await p.step(140);
     await p.g(() => { const c = SA.game.calle, pl = c.player, pr = c.props[0]; pl.x = pr.x - 40; pl.z = pr.z; pl.facing = 1; });
     await p.tap('KeyJ', 2, 14); await p.tap('KeyJ', 2, 14);
@@ -438,7 +439,7 @@ async function main() {
 
   await test('Modo Calle cooperativo: el 2P se une con su START y los dos pegan', async open => {
     const p = await open();
-    await toFight(p, 1, []);
+    await toFight(p, 2, []);
     await p.tap('KeyJ'); await p.step(100);
     await p.tap('NumpadEnter');
     assert(await p.g(() => SA.game.calle.players.length === 2 && SA.game.screen === 'calle'), 'el 2P no se une');
@@ -484,6 +485,32 @@ async function main() {
     await p.reload(); await p.waitForFunction(() => window.SA && SA.ready, null, { timeout: 20000 });
     assert(await p.evaluate(() => SA.frames.includes('luis') && SA.game.screen === 'title'), 'no arranca sin conexión');
     await ctx.close();
+  });
+
+  await test('Modo historia: escenas, combates y sombra final con agarre, parada y carga', async open => {
+    const p = await open();
+    await toFight(p, 0, []);
+    await p.tap('KeyJ'); // Luis
+    assert(await p.g(() => SA.game.screen) === 'story', 'no empieza la historia');
+    for (let i = 0; i < 40 && (await p.g(() => SA.game.screen)) === 'story'; i++) { await p.tap('KeyJ', 2, 14); }
+    assert(await p.g(() => SA.game.screen === 'vs' && !!SA.game.f2), 'no llega al primer combate');
+    await p.shot('t23-historia-vs');
+    // saltar al capítulo final: la sombra
+    await p.g(() => { const g = SA.game; g.ladder.stage = 2; Story.fight(g); });
+    for (let i = 0; i < 40 && (await p.g(() => SA.game.screen)) === 'story'; i++) { await p.tap('KeyJ', 2, 14); }
+    const sh = await p.g(() => ({ shadow: SA.game.f2.shadow, same: SA.game.f2.ch.id === SA.game.f1.ch.id, hp: SA.game.f2.maxHp }));
+    assert(sh.shadow && sh.same && sh.hp > 1000, 'la sombra no se prepara: ' + JSON.stringify(sh));
+    await p.tap('Enter'); await waitFight(p);
+    // técnicas: agarre y carga
+    await p.g(() => { const g = SA.game; g.ai[1].level = 'dummy'; g.f1.x = 300; g.f2.x = 350; g.f2.state = 'idle'; });
+    await p.keyboard.down('KeyD'); await p.tap('KeyJ', 2, 4); await p.keyboard.up('KeyD');
+    assert(await p.g(() => SA.game.f1.state === 'grab'), 'el agarre no se activa');
+    await p.step(60);
+    await p.g(() => { const g = SA.game; g.f1.state = 'idle'; g.f1.meter = 0; g.f1.move = null; });
+    await p.keyboard.down('KeyJ'); await p.keyboard.down('KeyK'); await p.step(110); await p.keyboard.up('KeyJ'); await p.keyboard.up('KeyK');
+    assert(await p.g(() => SA.game.f1.meter > 20), 'la carga no llena la barra');
+    assert(!p.errs.length && !(await p.g(() => SA.game.errors.length)), 'errores: ' + p.errs.join(' | '));
+    await p.close();
   });
 
   await test('Controles táctiles: se muestran y el botón P pulsa', async open => {
