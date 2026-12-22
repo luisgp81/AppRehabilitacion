@@ -175,6 +175,35 @@ def fx_prompts():
     return out
 
 
+FIGHT_STAGES = {
+    'COMICCON': "the main hall of a comic convention in Málaga at night: a big stage with giant screens, colourful banners WITHOUT readable text, spotlights, a cheering crowd of fans and cosplayers in ORIGINAL invented costumes (no famous characters) standing behind a barrier",
+    'LARIOS': "Calle Larios, the famous pedestrian shopping street of Málaga, at night during Christmas: arches of golden Christmas lights overhead, elegant 19th-century buildings, shop windows glowing, a crowd of people watching behind a rope",
+    'ESTADIO': "a football stadium in Andalusia at night under floodlights: green pitch as the fighting floor, stands full of fans waving blue and white scarves and flags WITHOUT text, fireworks in the sky",
+    'GIBRALFARO': "the walls of an ancient Moorish castle on a hill overlooking the port of Málaga at sunset: stone battlements, palm trees, the sea and the city lights below, warm orange and purple sky",
+}
+FIGHT_STAGE_STYLE = ("Side-view background for a 2D fighting game, late-90s arcade quality pixel art (like the best King of Fighters / Fatal Fury stages), richly detailed and atmospheric, "
+                     "landscape 16:9 image. The fighting floor is flat and fills the bottom 12% of the image, clear of objects. Leave the central area clear for two fighters. "
+                     "NO main characters in the foreground, NO text, NO letters, NO logos.")
+ENDINGS = {
+    'LUIS': "Luis, victorious, holding a golden trophy up high in a modern bank office at night with the Málaga skyline behind the window, his friends Juan Carlos and Sebas applauding next to him, confetti",
+    'JC': "Juan Carlos, victorious, lifting a golden trophy in the middle of a football stadium full of fans with blue and yellow scarves, his friends Luis and Sebas cheering, fireworks",
+    'SEBAS': "Sebas, victorious, holding a golden trophy inside a cosy 1980s video rental store full of VHS tapes and neon lights, his friends Luis and Juan Carlos sitting on a sofa with popcorn",
+}
+ENDING_STYLE = ("Epic ending illustration for a late-90s arcade fighting game, detailed pixel art, warm triumphant lighting, landscape 16:9 image. "
+                "Keep the faces, hair and outfits of the three friends exactly as in the attached reference images. NO text, NO letters, NO logos.")
+
+
+def art_md():
+    L = ["# Escenarios de lucha y finales para ChatGPT", "",
+         "Escenarios: conversación nueva, sin adjuntar nada (o adjunta uno ya hecho para mantener el estilo).",
+         "Finales: adjunta los tres retratos (o una hoja de cada personaje). Sube cada imagen con su código.", ""]
+    for k, d in FIGHT_STAGES.items():
+        L += [f"## ESCENARIO-{k}", "", "```", f"Create ONE image: {d}. {FIGHT_STAGE_STYLE}", "```", ""]
+    for k, d in ENDINGS.items():
+        L += [f"## FINAL-{k}", "", "```", f"Create ONE image: {d}. {ENDING_STYLE}", "```", ""]
+    return "\n".join(L)
+
+
 def fx_md():
     L = ["# Efectos especiales y retratos para ChatGPT", "",
          "Efectos: una conversación nueva, sin adjuntar nada. Retratos: en la conversación de cada personaje, adjuntando una de sus hojas.",
@@ -193,7 +222,16 @@ def import_fx(code, src):
     RETRATO-xxx: quita el verde → assets/fx/retratos/<id>.webp"""
     from process_frames import split, pack, remove_bg
     img = Image.open(src).convert('RGB')
-    if code.startswith('RETRATO-'):
+    if code.startswith(('ESCENARIO-', 'FINAL-')):  # imagen a pantalla completa 16:9 → 1280x720
+        kind, name = code.split('-', 1); name = name.lower()
+        im = img; tw = round(im.height * 16 / 9)
+        if im.width >= tw: x0 = (im.width - tw) // 2; im = im.crop((x0, 0, x0 + tw, im.height))
+        else: th = round(im.width * 9 / 16); y0 = im.height - th if kind == 'ESCENARIO' else (im.height - th) // 2; im = im.crop((0, y0, im.width, y0 + th))
+        im = im.resize((1280, 720), Image.LANCZOS)
+        d = FX_DIR / ('escenarios' if kind == 'ESCENARIO' else 'finales'); d.mkdir(parents=True, exist_ok=True)
+        im.save(d / f'{name}.webp', quality=88, method=6)
+        print(f'{code} → {d / (name + ".webp")}')
+    elif code.startswith('RETRATO-'):
         cid = code.split('-', 1)[1].lower()
         im = remove_bg(img); im = im.crop(im.getbbox())
         im = im.resize((round(im.width * 512 / im.height), 512), Image.LANCZOS)
@@ -272,7 +310,7 @@ def import_fx(code, src):
         print(f'{code} → {d} ({len(frames)} fotogramas, {len(pages)} páginas)')
     idx = {}
     for d in sorted(FX_DIR.glob('*')):
-        if d.name == 'retratos': idx['retratos'] = sorted(p.stem for p in d.glob('*.webp'))
+        if d.name in ('retratos', 'escenarios', 'finales'): idx[d.name] = sorted(p.stem for p in d.glob('*.webp'))
         elif (d / 'atlas.json').exists(): idx[d.name] = json.loads((d / 'atlas.json').read_text())
     FX_JS.write_text('// Generado por tools/chatgpt_sheets.py — no editar\nwindow.FX_INDEX = ' + json.dumps(idx, separators=(',', ':')) + ';\n')
 
@@ -382,7 +420,7 @@ def do_import(args):
         code, _, flip = code.upper().partition(':')
         flip = {int(r) for r in flip.split(',') if r}
         if re.fullmatch(r'F\d-P\d', code): import_panel(code, src); continue
-        if code.startswith(('FX-', 'RETRATO-')): import_fx(code, src); continue
+        if code.startswith(('FX-', 'RETRATO-', 'ESCENARIO-', 'FINAL-')): import_fx(code, src); continue
         if code not in table: sys.exit(f'Código desconocido: {code}')
         cid, rows = table[code]
         img = Image.open(src)
@@ -408,5 +446,6 @@ if __name__ == '__main__':
     elif len(sys.argv) > 1 and sys.argv[1] == 'import': do_import(sys.argv[2:])
     elif len(sys.argv) > 1 and sys.argv[1] == 'calle-md': print(calle_md())
     elif len(sys.argv) > 1 and sys.argv[1] == 'fx-md': print(fx_md())
+    elif len(sys.argv) > 1 and sys.argv[1] == 'art-md': print(art_md())
     elif len(sys.argv) > 1 and sys.argv[1] == 'calle': json.dump(calle_prompts(), sys.stdout, ensure_ascii=False)
     else: sys.exit(__doc__)

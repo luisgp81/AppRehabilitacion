@@ -399,6 +399,15 @@ const Stage = {
   },
   // Se pinta a resolución lógica y se escala sin suavizado: píxel gordo a juego con los sprites
   draw(ctx, t) {
+    if (this.art) { // escenario pintado (assets/fx/escenarios): imagen + destellos de focos
+      ctx.drawImage(this.art, 0, 0, W, H);
+      ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      for (let i = 0; i < 3; i++) { const a = 0.05 + 0.04 * Math.sin(t * 0.03 + i * 2); const x = W * (0.2 + i * 0.3) + Math.sin(t * 0.01 + i) * 60;
+        const g = ctx.createLinearGradient(x, 0, x, H * 0.8); g.addColorStop(0, `rgba(255,240,200,${a})`); g.addColorStop(1, 'rgba(255,240,200,0)');
+        ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(x - 10, 0); ctx.lineTo(x + 10, 0); ctx.lineTo(x + 80, H * 0.8); ctx.lineTo(x - 80, H * 0.8); ctx.fill(); }
+      ctx.restore();
+      return;
+    }
     if (!this.lo) { this.lo = document.createElement('canvas'); this.lo.width = W; this.lo.height = H; }
     const lc = this.lo.getContext('2d');
     this.drawLo(lc, t);

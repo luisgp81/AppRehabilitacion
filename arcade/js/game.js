@@ -331,6 +331,10 @@ class Game {
     this.round = 1; this.draws = 0;
     this.vsQuote = [pickR(c1.quotes.intro), pickR(c2.quotes.intro)];
     this.rival = rivalLines(c1, c2);
+    // escenario pintado: en historia, el «de casa» del rival; si no, uno al azar
+    const arts = Object.keys(FxArt.escenarios), home = { luis: 'larios', jc: 'estadio', sebas: 'comiccon' };
+    const pick = this.mode === 'historia' && arts.includes(home[c2.id]) ? home[c2.id] : arts.length ? pickR(arts) : null;
+    Stage.art = pick ? FxArt.escenarios[pick] : null;
     Audio8.music('fight');
     this.go('vs');
   }

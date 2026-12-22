@@ -5,10 +5,14 @@
 
 // ── Arte de efectos (hojas FX-xxx sobre negro: se dibujan en modo aditivo) y retratos de super ──
 const FxArt = {
-  sets: {}, portraits: {},
+  sets: {}, portraits: {}, escenarios: {}, finales: {},
   load() {
     const idx = window.FX_INDEX || {};
+    for (const kind of ['escenarios', 'finales']) for (const n of idx[kind] || []) {
+      const im = new Image(); im.onload = () => { this[kind][n] = im; }; im.src = `assets/fx/${kind}/${n}.webp`;
+    }
     for (const id in idx) {
+      if (id === 'escenarios' || id === 'finales') continue;
       if (id === 'retratos') {
         for (const cid of idx.retratos) { const im = new Image(); im.onload = () => { this.portraits[cid] = im; }; im.src = `assets/fx/retratos/${cid}.webp`; }
         continue;
@@ -36,6 +40,7 @@ const FxArt = {
   },
 };
 FxArt.load();
+const EndArt = { img: cid => FxArt.finales[cid] || null };
 
 const FxPro = {
   // ── Estelas (imágenes fantasma) ──
