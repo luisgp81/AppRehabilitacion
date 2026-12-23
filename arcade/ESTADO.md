@@ -2,7 +2,7 @@
 
 Punto de partida para retomar el trabajo desde cualquier sesión. Rama: `ccr-e217ca11-w57jdl`. Todo el juego vive en `arcade/`.
 
-## Hecho y probado (25 pruebas del juego + prueba del pipeline, todas en verde)
+## Hecho y probado (26 pruebas del juego + prueba del pipeline, todas en verde)
 
 **Juego jugable en el navegador** (`arcade/index.html`)
 - 3 luchadores: Luis, Juan Carlos y Sebas, con sprites recortados de la ilustración de referencia y animados con rig esquelético (WebGL, ~1 ms/frame; modo Canvas 2D de respaldo).
@@ -75,6 +75,14 @@ Partidas completas con un jugador automático: Juan Carlos termina las 3 fases y
 - Arte opcional para subir el nivel, en `tools/prompts-efectos.md`: 6 hojas de efectos sobre fondo negro y 3 retratos.
   Importar con `python3 tools/chatgpt_sheets.py import FX-IMPACTO hoja.png` o `import RETRATO-LUIS retrato.png`.
   Sin ese arte, los efectos se dibujan por código.
+
+## Novedades (diciembre)
+
+- Modo lucha: agarre con escape, parada perfecta, contraataque de guardia, carga de energía, rebotes en pared y suelo, choque de proyectiles, intercambio y frases de rivalidad (`js/fight-plus.js`). La IA las usa.
+- Modo historia (`js/story.js`): escenas con retratos, combates contra los otros dos y la «sombra» final; final propio.
+- Pantallas de título, selección y VS con los retratos grandes (`js/screens.js`).
+- Escenarios pintados (`assets/fx/escenarios`: estadio, larios, comiccon) e importador `ESCENARIO-*` / `FINAL-*` (prompts en `tools/prompts-escenarios.md`). Gibralfaro y los 3 finales, pendientes de generar.
+- Audio ElevenLabs en `assets/audio`: 5 músicas (menú, lucha, calle, jefe, victoria), 17 efectos y 21 frases del locutor (voz «David Martin»). Si un fichero falta, suena el sintetizado.
 
 ## Pendiente
 

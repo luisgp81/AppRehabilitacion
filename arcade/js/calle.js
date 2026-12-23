@@ -231,7 +231,7 @@ class Calle {
     this.phase = 'intro'; this.pt = 0; this.hitstop = 0; this.shakeT = 0; this.shakeA = 0;
     this.foeHud = null; this.superFx = 0; this.nextId = 1; this.beam = null; this.goT = 0; this.bossIntro = 0; this.cut = null; this.zoom = null; FxPro.ghosts = [];
     for (const p of this.active) Object.assign(p, { x: 120 - p.slot * 40, z: 56 - p.slot * 26, y: 0, vx: 0, vz: 0, vy: 0, hp: p.maxHp, state: 'idle', move: null, t: 0, invuln: 0, held: null, by: null });
-    Audio8.music('fight');
+    Audio8.music('calle');
   }
   shake(a) { this.shakeT = 10; this.shakeA = a; }
   callout(name, who) { if (name) this.game.fx.word(who.x, groundY(who.z) - who.hpx - 14, name, who.isPlayer ? '#9bf0ff' : '#ff9b6b', 8); }
@@ -408,7 +408,7 @@ class Calle {
     this.atm = { x: 400, z: 40, hp: 40, maxHp: 40, hitBy: -1, shakeT: 0, broken: false };
     this.bonusT = 30 * 60; this.bonusScore = 0; this.donePt = 0;
     for (const p of this.active) Object.assign(p, { x: 200 - p.slot * 60, z: 44 + p.slot * 20, state: 'idle', move: null, t: 0, weapon: null });
-    Audio8.music('fight'); Audio8.say('¡Bonus!');
+    Audio8.music('calle'); Audio8.say('¡Bonus!');
   }
   updBonus() {
     const a = this.atm;
@@ -564,7 +564,7 @@ class Calle {
     if (this.lockX === null && Math.max(...this.active.map(p => p.x)) > wave.at * this.stage.len - W * 0.62 + 300) {
       this.lockX = this.camX;
       wave.foes.forEach((id, i) => this.queue.push({ id, delay: 20 + i * 45 }));
-      if (wave.boss) { Audio8.say('¡Cuidado!'); this.bossIntro = 140; this.bossName = ROSTER[wave.foes[0]].name; }
+      if (wave.boss) { Audio8.music('boss'); Audio8.say('¡Cuidado!'); this.bossIntro = 140; this.bossName = ROSTER[wave.foes[0]].name; }
     }
     if (this.lockX !== null && !this.queue.length && !this.foes.length) {
       this.lockX = null; this.waveI++; this.time = 99 * 60;

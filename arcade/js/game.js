@@ -98,7 +98,7 @@ class Game {
   // ── TÍTULO ──
   upd_title() {
     const i = this.menuInput();
-    if (i.ok || this.tapped) { this.tapped = false; Audio8.unlock(); Audio8.play('coin'); Audio8.music('menu'); this.go('menu'); }
+    if (i.ok || this.tapped) { this.tapped = false; Audio8.unlock(); Audio8.play('coin'); Audio8.say('Selección Arcade'); Audio8.music('menu'); this.go('menu'); }
   }
   draw_title(ctx) { Screens.title(this, ctx); }
 
@@ -300,7 +300,7 @@ class Game {
   }
 
   // ── MODO CALLE (beat 'em up, js/calle.js) ──
-  beginCalle(idx) { this.calle = new Calle(this, idx); Audio8.music('fight'); this.go('calle'); }
+  beginCalle(idx) { this.calle = new Calle(this, idx); Audio8.music('calle'); this.go('calle'); }
   upd_calle() {
     const c = this.calle;
     if (c.tryJoin()) return; // el jugador 2 se une con su START
@@ -654,7 +654,7 @@ class Game {
     FxPro.burst(this.fx, d.x, GROUND - d.y - 60, true, a.ch.color);
     this.roundWinner = other.hp > 0 ? other : null;
     if (other.hp <= 0) this.roundWinner = null;
-    Audio8.play('ko'); Audio8.say('K. O.');
+    Audio8.play('ko'); Audio8.play('crowd'); Audio8.say('K. O.');
     this.shake(10);
   }
   timeOver() {
@@ -703,7 +703,7 @@ class Game {
     for (const p of this.projectiles) drawProjectile(ctx, p, this.frame);
     this.fx.draw(ctx);
     ctx.restore();
-    Stage.drawCrowd(ctx, this.frame, this.phase === 'ko' ? 1 : (this.combos[0] || this.combos[1]) ? 0.7 : 0.25);
+    if (!Stage.art) Stage.drawCrowd(ctx, this.frame, this.phase === 'ko' ? 1 : (this.combos[0] || this.combos[1]) ? 0.7 : 0.25);
     if (fr) this.drawCutIn(ctx);
     FightPlus.drawIntro(ctx, this);
     this.drawHUD(ctx);

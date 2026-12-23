@@ -47,7 +47,7 @@ const Story = {
       g.beginMatch(L.me, opp);
       if (final) { // la sombra: más vida, IA difícil y aspecto oscuro
         const s = g.f2; s.shadow = true; s.maxHp = s.hp = Math.round(s.maxHp * 1.25); s.meter = 100;
-        g.ai[1] = new AI(s, 'hard', RNG); g.vsQuote[1] = 'Soy lo peor de ti. Y hoy vengo con ganas.';
+        g.ai[1] = new AI(s, 'hard', RNG); Audio8.music('boss'); g.vsQuote[1] = 'Soy lo peor de ti. Y hoy vengo con ganas.';
         g.rival = [lines[0][1], lines[1][1]];
       }
     });

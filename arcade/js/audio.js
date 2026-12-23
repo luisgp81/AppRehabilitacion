@@ -1,5 +1,6 @@
 'use strict';
-// Audio 100% sintetizado con WebAudio: sin ficheros externos ni derechos de terceros.
+// Audio: músicas, efectos y locutor generados con ElevenLabs (assets/audio). Si un fichero no carga,
+// se usa el sonido sintetizado con WebAudio de siempre.
 const Audio8 = (() => {
   let ctx = null, master = null, sfxBus = null, musicBus = null, noiseBuf = null;
   const opts = { sfx: true, music: true, voice: true };
@@ -20,9 +21,28 @@ const Audio8 = (() => {
     for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     return true;
   }
+  // ── ficheros grabados ──
+  const SFX_FILES = ['hitLight', 'hitHeavy', 'block', 'whoosh', 'land', 'special', 'superStart', 'superHit', 'ko', 'bell', 'coin', 'counter', 'proj', 'projEuro', 'projComic', 'projMetal', 'crowd'];
+  const VOICE_FILES = ['asalto1', 'asalto2', 'asalto3', 'asaltofinal', 'aluchar', 'ko', 'tiempo', 'empate', 'gana_luis', 'gana_jc', 'gana_sebas', 'luis', 'jc', 'sebas', 'contra', 'bonus', 'fase', 'cuidado', 'gameover', 'salvo', 'titulo'];
+  const bufs = {}; let loading = false;
+  function loadFiles() {
+    if (loading || !ctx || location.protocol === 'file:') return; loading = true;
+    const get = (key, url) => fetch(url).then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(a => new Promise((ok, ko) => ctx.decodeAudioData(a, ok, ko))).then(b => { bufs[key] = b; }).catch(() => {});
+    SFX_FILES.forEach(n => get(n, `assets/audio/${n}.mp3`));
+    VOICE_FILES.forEach(n => get('v_' + n, `assets/audio/v_${n}.mp3`));
+  }
+  function playBuf(key, { vol = 1, rate = 1, when = 0, bus = null } = {}) {
+    const b = bufs[key]; if (!b || !ready()) return false;
+    const s = ctx.createBufferSource(), g = ctx.createGain();
+    s.buffer = b; s.playbackRate.value = rate; g.gain.value = vol;
+    s.connect(g); g.connect(bus || sfxBus); s.start(ctx.currentTime + when);
+    return b.duration / rate;
+  }
   function unlock() {
     if (!init()) return;
     if (ctx.state === 'suspended') ctx.resume();
+    loadFiles();
+    if (curEl && opts.music && curEl.paused) curEl.play().catch(() => {});
   }
   const ready = () => ctx && ctx.state === 'running';
 
@@ -79,7 +99,16 @@ const Audio8 = (() => {
     coin() { tone(988, 0.06, { vol: 0.15 }); tone(1319, 0.3, { vol: 0.15, when: 0.06 }); },
     counter() { tone(1200, 0.1, { type: 'square', vol: 0.15 }); tone(1800, 0.15, { type: 'square', vol: 0.12, when: 0.05 }); },
   };
-  function play(name, arg) { if (opts.sfx && sfx[name]) try { sfx[name](arg); } catch (e) { /* audio no crítico */ } }
+  const VARY = { hitLight: 1, hitHeavy: 1, block: 1, whoosh: 1, land: 1 };
+  const VOL = { whoosh: 0.6, land: 0.7, crowd: 0.55, coin: 0.7, counter: 0.9 };
+  function play(name, arg) {
+    if (!opts.sfx) return;
+    try {
+      const key = name === 'proj' ? ({ euro: 'projEuro', comic: 'projComic', vhs: 'projMetal' })[arg] || 'proj' : name;
+      if (playBuf(key, { vol: VOL[key] || 1, rate: VARY[key] ? 0.92 + Math.random() * 0.16 : 1 })) return;
+      if (sfx[name]) sfx[name](arg);
+    } catch (e) { /* audio no crítico */ }
+  }
 
   // ── Música chiptune original (secuenciador mínimo) ──
   const N = n => 440 * Math.pow(2, (n - 69) / 12);
@@ -104,16 +133,54 @@ const Audio8 = (() => {
       nextNote += spb; step++;
     }
   }
+  // músicas grabadas: elementos <audio> (no ocupan memoria decodificada); 'win' es una fanfarria sin bucle
+  const MUSIC_FILES = { menu: 'm_menu', fight: 'm_fight', calle: 'm_calle', boss: 'm_boss', win: 'm_win' };
+  const els = {}; let curEl = null, curName = null;
+  function musicFile(name) {
+    if (typeof window.Audio === 'undefined' || location.protocol === 'file:' || /[?&]test=1/.test(location.search)) return null;
+    if (!MUSIC_FILES[name]) return null;
+    if (!els[name]) { const a = new window.Audio(`assets/audio/${MUSIC_FILES[name]}.mp3`); a.loop = name !== 'win'; a.preload = 'auto'; a.volume = 0.5; els[name] = a; }
+    return els[name];
+  }
   function music(name) {
+    if (curName === name && (curEl || track === name)) return;
+    curName = name;
+    const el = musicFile(name);
+    if (curEl && curEl !== el) { curEl.pause(); }
+    if (el) {
+      track = null; curEl = el; el.currentTime = 0;
+      if (opts.music) el.play().catch(() => {});
+      return;
+    }
+    curEl = null;
+    if (name === 'calle' || name === 'boss') name = 'fight';
     if (track === name) return;
     track = name; step = 0;
     if (ctx) nextNote = ctx.currentTime + 0.05;
     if (!timer) timer = setInterval(() => { if (opts.music) schedule(); else if (ctx) nextNote = ctx.currentTime; }, 40);
   }
+  // al desactivar o activar la música en opciones
+  setInterval(() => { if (curEl) { if (!opts.music && !curEl.paused) curEl.pause(); else if (opts.music && curEl.paused && curEl.loop && ready()) curEl.play().catch(() => {}); } }, 500);
 
   // ── Locutor: síntesis de voz del navegador si existe (opcional) ──
+  const norm = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[¡!¿?.,]/g, '').replace(/\s+/g, ' ').trim();
+  const LINES = { 'asalto uno': 'asalto1', 'asalto dos': 'asalto2', 'asalto tres': 'asalto3', 'asalto final': 'asaltofinal', 'a luchar': 'aluchar', 'k o': 'ko', 'ko': 'ko',
+    'tiempo': 'tiempo', 'empate': 'empate', 'gana luis': 'gana_luis', 'gana juan carlos': 'gana_jc', 'gana sebas': 'gana_sebas', 'luis': 'luis', 'juan carlos': 'jc', 'sebas': 'sebas',
+    'bonus': 'bonus', 'fase superada': 'fase', 'cuidado': 'cuidado', 'fin de la partida': 'gameover', 'malaga esta a salvo': 'salvo', 'seleccion arcade': 'titulo' };
+  function sayFile(text) {
+    const t = norm(text);
+    if (LINES[t]) return !!playBuf('v_' + LINES[t], { bus: master });
+    const vs = t.split(' contra ');
+    if (vs.length === 2 && LINES[vs[0]] && LINES[vs[1]] && bufs['v_' + LINES[vs[0]]] && bufs.v_contra && bufs['v_' + LINES[vs[1]]]) {
+      let w = 0; for (const k of [LINES[vs[0]], 'contra', LINES[vs[1]]]) w += playBuf('v_' + k, { bus: master, when: w }) - 0.25;
+      return true;
+    }
+    return false;
+  }
   function say(text) {
-    if (!opts.voice || !('speechSynthesis' in window)) return;
+    if (!opts.voice) return;
+    if (ready() && sayFile(text)) return;
+    if (!('speechSynthesis' in window)) return;
     try {
       speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(text);
