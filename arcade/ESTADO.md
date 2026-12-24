@@ -81,7 +81,7 @@ Partidas completas con un jugador automático: Juan Carlos termina las 3 fases y
 - Modo lucha: agarre con escape, parada perfecta, contraataque de guardia, carga de energía, rebotes en pared y suelo, choque de proyectiles, intercambio y frases de rivalidad (`js/fight-plus.js`). La IA las usa.
 - Modo historia (`js/story.js`): escenas con retratos, combates contra los otros dos y la «sombra» final; final propio.
 - Pantallas de título, selección y VS con los retratos grandes (`js/screens.js`).
-- Escenarios pintados (`assets/fx/escenarios`: estadio, larios, comiccon) e importador `ESCENARIO-*` / `FINAL-*` (prompts en `tools/prompts-escenarios.md`). Gibralfaro y los 3 finales, pendientes de generar.
+- Escenarios pintados (`assets/fx/escenarios`: estadio, larios, comiccon) e importador `ESCENARIO-*` / `FINAL-*` (prompts en `tools/prompts-escenarios.md`). Gibralfaro y los 3 finales (`assets/fx/finales`) generados con ElevenLabs a partir de los retratos.
 - Audio ElevenLabs en `assets/audio`: 5 músicas (menú, lucha, calle, jefe, victoria), 17 efectos y 21 frases del locutor (voz «David Martin»). Si un fichero falta, suena el sintetizado.
 
 ## Pendiente
