@@ -373,6 +373,31 @@ async function main() {
     await p.close();
   });
 
+  await test('Todos los golpes de los cuatro personajes se ejecutan sin errores', async open => {
+    const p = await open();
+    const bad = await p.g(() => {
+      const res = [], g = SA.game;
+      CHARS.forEach((c, me) => {
+        g.startSelect('versus'); g.beginMatch(me, (me + 1) % CHARS.length);
+        for (let i = 0; i < 80 && !(g.screen === 'fight' && g.phase === 'fight'); i++) SA.step(10);
+        if (g.ai[1]) g.ai[1].level = 'dummy';
+        for (const id of Object.keys(g.f1.moves)) {
+          if (g.f1.moves[id].kind === 'air') continue;
+          try {
+            g.f1.hp = g.f1.maxHp; g.f2.hp = g.f2.maxHp = 5000; g.f1.meter = 300; g.f1.state = 'idle'; g.f1.move = null; g.f2.state = 'idle';
+            g.f1.x = 280; g.f2.x = 360; g.f1.startMove(id);
+            let n = 0; while (n < 400 && (g.f1.state !== 'idle' || g.ultra)) { SA.step(1); n++; }
+            if (n >= 400) res.push(c.id + ':' + id + ' atascado');
+          } catch (e) { res.push(c.id + ':' + id + ' ' + e.message); }
+        }
+      });
+      return res;
+    });
+    assert(bad.length === 0, bad.join('; '));
+    assert(p.errs.length === 0, p.errs.join('; '));
+    await p.close();
+  });
+
   await test('Mando (Gamepad API simulada): botón A confirma en el título', async open => {
     const p = await open();
     await p.evaluate(() => {
