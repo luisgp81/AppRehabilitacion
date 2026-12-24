@@ -227,7 +227,7 @@ if __name__ == '__main__':
     ap = argparse.ArgumentParser(); ap.add_argument('--char', default='all'); ap.add_argument('--height', type=int, default=320)
     a = ap.parse_args()
     # protagonistas y enemigos del modo Calle (e_<id>) que tengan tiras en assets/raw
-    known = ['luis', 'jc', 'sebas'] + sorted(d.name for d in RAW.glob('e_*') if d.is_dir()) if RAW.exists() else ['luis', 'jc', 'sebas']
+    known = ['luis', 'jc', 'sebas', 'dario'] + sorted(d.name for d in RAW.glob('e_*') if d.is_dir()) if RAW.exists() else ['luis', 'jc', 'sebas', 'dario']
     ids = known if a.char == 'all' else a.char.split(',')
     for cid in ids: process(cid, a.height)
     # índice para el juego

@@ -152,14 +152,16 @@ const FxPro = {
 
   // ── Impacto: estrella de luz en capas + anillos (o el arte FX-IMPACTO) ──
   impact(fx, x, y, heavy, color, cid, special) {
-    const art = special && FxArt.has(cid, 'burst') ? [cid, 'burst', 1] : FxArt.has('impacto', heavy ? 'hit_l' : 'hit_s') ? ['impacto', heavy ? 'hit_l' : 'hit_s', heavy ? 0.9 : 0.5] : null;
-    if (art) fx.add({ type: 'art', id: art[0], an: art[1], x, y, k: art[2], life: 18, rot: 0 });
-    else fx.add({ type: 'star', x, y, col: color, r: heavy ? 46 : 26, life: heavy ? 16 : 11, rot: Math.random() * 6 });
+    // tamaño contenido y como mucho una explosión grande a la vez: el golpe y los luchadores deben verse
+    const busy = fx.list.some(p => p.type === 'art' && p.max - p.life < 10);
+    const art = busy ? null : special && FxArt.has(cid, 'burst') ? [cid, 'burst', 0.5] : FxArt.has('impacto', heavy ? 'hit_l' : 'hit_s') ? ['impacto', heavy ? 'hit_l' : 'hit_s', heavy ? 0.42 : 0.45] : null;
+    if (art) fx.add({ type: 'art', id: art[0], an: art[1], x, y, k: art[2], life: 16, rot: 0, alpha: 0.8 });
+    else fx.add({ type: 'star', x, y, col: color, r: heavy ? 30 : 20, life: heavy ? 12 : 10, rot: Math.random() * 6 });
     if (heavy) fx.add({ type: 'ring', x, y, life: 16, col: '#fff', r: 18 });
   },
   burst(fx, x, y, big, color) {
-    if (FxArt.has('energia', 'burst')) fx.add({ type: 'art', id: 'energia', an: 'burst', x, y, k: big ? 1.1 : 0.7, life: 24, rot: 0 });
-    else { fx.add({ type: 'star', x, y, col: color, r: big ? 90 : 50, life: 22, rot: 0 }); fx.add({ type: 'ring', x, y, life: 22, col: color, r: 30 }); }
+    if (FxArt.has('energia', 'burst')) fx.add({ type: 'art', id: 'energia', an: 'burst', x, y, k: big ? 0.7 : 0.5, life: 22, rot: 0, alpha: 0.85 });
+    else { fx.add({ type: 'star', x, y, col: color, r: big ? 60 : 40, life: 20, rot: 0 }); fx.add({ type: 'ring', x, y, life: 22, col: color, r: 30 }); }
   },
 };
 

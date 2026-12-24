@@ -632,7 +632,7 @@ class Game {
     FxPro.impact(this.fx, sx, sy, heavy, a.ch.color, a.ch.id, m.kind === 'special' || m.kind === 'super');
     if (m.kind === 'super' && info.last) { this.flashT = Math.max(this.flashT, 5); FxPro.burst(this.fx, sx, sy, true, a.ch.color); }
     FxPro.applyStatus(d, m, dir, this.fx, sx, sy);
-    if (heavy || d.combo % 3 === 0) this.fx.word(sx + (RNG() - 0.5) * 30, sy - 22, pickR(heavy ? HEAVY_WORDS : KO_WORDS), pickR(['#f4c20d', '#ff5b7a', '#5effa0', '#9bf0ff']), heavy ? 14 : 11);
+    if ((heavy && (m.kind !== 'super' || info.last)) || d.combo % 3 === 0) this.fx.word(sx + (RNG() - 0.5) * 30, sy - 22, pickR(heavy ? HEAVY_WORDS : KO_WORDS), pickR(['#f4c20d', '#ff5b7a', '#5effa0', '#9bf0ff']), heavy ? 14 : 11);
     const iconFor = { chess: 'star', grade: 'star', knight: 'star', book: 'film', sevilla: 'bubble', euro: 'euro', chart: 'chart', notes: 'note', ai: 'digit', comic: 'star', clap: 'film', sub: 'bubble', wave: 'bubble', vhs: 'film', horns: 'bolt', board: 'star', metal: 'bolt' };
     if (m.fx) { this.fx.icons(sx, sy, iconFor[m.fx] || 'star', m.kind === 'super' ? 3 : 6); if (m.text && info.last !== false && m.kind === 'special') this.fx.word(sx, sy - 44, m.text, '#fff', 10); }
     if (heavy) this.shake(m.kind === 'super' ? 7 : 4);

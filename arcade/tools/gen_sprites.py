@@ -45,6 +45,12 @@ CHARS = {
                 "(NOT a number), blue wristbands, black knee pads, blue-and-white high-top sneakers. Keep his face exactly as in the reference.",
         'style': 'fast agile fighter, low stance',
     },
+    'dario': {
+        'desc': "Darío: Spanish teenage boy, slim build, dark brown mushroom haircut (rounded bowl cut with a thick straight fringe down to the eyebrows, faded short sides), "
+                "no beard, calm clever smile. Light blue crew-neck sweatshirt with an embossed geometric triangle logo on the chest and a white t-shirt collar showing, "
+                "loose beige-grey cargo trousers with ripped knees, white sneakers. Keep his face, hair and outfit exactly as in the reference.",
+        'style': 'clever technical fighter, light agile stance, calculating like a chess player',
+    },
 }
 
 # animación: (fotogramas, descripción de cada fotograma)
@@ -82,6 +88,7 @@ ANIMS = {
 SPECIALS = {
     'luis': {'combo': "rising elbow strike like closing a deal", 'super2': "rapid punch barrage, hostile takeover attitude", 'ultra': "banker hero pose, tie flying, final punch surrounded by imaginary banknotes (do not draw them)", 'proj': "throwing a glowing euro coin (do NOT draw the coin, only the pose)", 'dp': "rising uppercut", 'rush': "spinning hook kick, DJ attitude", 'super': "pointing both hands forward like casting a data beam (do not draw the beam)"},
     'jc': {'combo': "huge hammer-fist like a comic book panel", 'super2': "rapid brawler combo like a long movie take", 'ultra': "stadium celebration finisher, scarf raised, final giant punch", 'proj': "throwing a comic-book panel (only the pose)", 'dp': "rising uppercut swinging a film clapperboard", 'rush': "shoulder charge like a battering ram", 'super': "huge two-arm wave gesture, football chant attitude"},
+    'dario': {'combo': "spinning backfist like a checkmate move", 'super2': "rapid strikes while big books fly around him (do not draw the books)", 'ultra': "chess grandmaster finisher: calm pose, then a lightning-fast barrage and a final palm strike, ends adjusting his fringe", 'proj': "throwing a glowing chess knight piece (do NOT draw the piece, only the pose)", 'dp': "rising uppercut holding up an imaginary exam paper with top marks", 'rush': "L-shaped leaping flying knee like a chess knight", 'super': "both arms raised like a football fan chant, then pushing forward a huge wave (do not draw the wave)"},
     'sebas': {'combo': "spinning cult-movie kick", 'super2': "super-fast flurry like a fast-forwarded tape", 'ultra': "heavy-metal rock-star finisher, final jumping power strike with devil horns", 'proj': "throwing a VHS cassette (only the pose)", 'dp': "rising punch making heavy-metal devil horns with the hand", 'rush': "flying side kick riding a hoverboard (draw the hoverboard)", 'super': "playing an air-guitar power chord"},
 }
 

@@ -517,7 +517,7 @@ class FX {
       else if (p.type === 'star') drawStar(ctx, p.x, p.y, p.r, p.col, p.rot, k);
       else if (p.type === 'drip') { ctx.fillStyle = '#7fc8ff'; ctx.fillRect(p.x, p.y, 2, 4); }
       else if (p.type === 'smoke') { ctx.fillStyle = 'rgba(60,60,60,0.5)'; ctx.beginPath(); ctx.arc(p.x, p.y, 3 + (1 - k) * 9, 0, 7); ctx.fill(); }
-      else if (p.type === 'art') { ctx.globalAlpha = 1; FxArt.draw(ctx, p.id, p.an, Math.floor((p.max - p.life) / 3), p.x, p.y, p.k, 1, Math.min(1, k * 2)); }
+      else if (p.type === 'art') { ctx.globalAlpha = 1; FxArt.draw(ctx, p.id, p.an, Math.floor((p.max - p.life) / 3), p.x, p.y, p.k, 1, Math.min(1, k * 2) * (p.alpha || 1)); }
     }
     ctx.globalAlpha = 1;
   }

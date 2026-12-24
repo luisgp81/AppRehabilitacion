@@ -149,6 +149,9 @@ FX_SHEETS = {
     'JC': [('proj', 6, 'projectile loop: a comic-book style shockwave: yellow and red jagged explosion bubble with halftone dots and speed lines, moving right'),
            ('burst', 6, 'comic-book impact explosion: big jagged yellow-red burst with halftone dots and action lines, then fading (NO letters)'),
            ('super', 8, 'super move: a giant crashing ocean wave in yellow and blue stripes with white foam, rising and crashing, loop')],
+    'DARIO': [('proj', 6, 'projectile loop: a spinning glowing white chess knight piece wrapped in red and white energy, motion trail of chessboard squares to the left'),
+              ('burst', 6, 'impact explosion of black and white chessboard squares and small chess pieces bursting outward, then fading'),
+              ('super', 8, 'super move: a giant crashing wave in red and white stripes with golden sparkles, rising and crashing, loop')],
     'SEBAS': [('proj', 6, 'projectile loop: a spinning black VHS cassette tape wrapped in crackling purple and white electricity, motion trail to the left'),
               ('burst', 6, 'electric impact: a purple and white lightning explosion with forked bolts, then fading'),
               ('super', 8, 'super move: a tall vertical pillar of purple and white lightning bolts striking down, crackling, loop')],
@@ -187,6 +190,7 @@ FIGHT_STAGE_STYLE = ("Side-view background for a 2D fighting game, late-90s arca
 ENDINGS = {
     'LUIS': "Luis, victorious, holding a golden trophy up high in a modern bank office at night with the Málaga skyline behind the window, his friends Juan Carlos and Sebas applauding next to him, confetti",
     'JC': "Juan Carlos, victorious, lifting a golden trophy in the middle of a football stadium full of fans with blue and yellow scarves, his friends Luis and Sebas cheering, fireworks",
+    'DARIO': "Darío, the teenage boy with the mushroom haircut, victorious, holding a golden trophy on the battlements of a Moorish castle above the port of Málaga at sunset, next to a giant chessboard, a red and white football scarf around his neck, his uncle Luis and his friends Juan Carlos and Sebas applauding, confetti",
     'SEBAS': "Sebas, victorious, holding a golden trophy inside a cosy 1980s video rental store full of VHS tapes and neon lights, his friends Luis and Juan Carlos sitting on a sofa with popcorn",
 }
 ENDING_STYLE = ("Epic ending illustration for a late-90s arcade fighting game, detailed pixel art, warm triumphant lighting, landscape 16:9 image. "
