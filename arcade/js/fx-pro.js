@@ -199,7 +199,7 @@ function tickZoom(o) { if (o.zoom && o.zoom.t > 0) o.zoom.t--; }
 // ── Consecuencias de los golpes (como el fuego de KOF): cada efecto deja al rival marcado unos segundos ──
 // glitch: pixelado y con fallos, pierde vida poco a poco · cash: suelta billetes y monedas · comic: en blanco y negro y aturdido
 // wet: empapado y más lento · shock: rayos X un instante y luego chamuscado y humeando · rewind: retrocede rebobinado
-const STATUS_OF = { ai: 'glitch', euro: 'cash', chart: 'cash', notes: 'cash', comic: 'comic', clap: 'comic', wave: 'wet', sub: 'wet', metal: 'shock', horns: 'shock', vhs: 'rewind', board: 'rewind' };
+const STATUS_OF = { chess: 'comic', grade: 'comic', book: 'comic', knight: 'rewind', sevilla: 'wet', ai: 'glitch', euro: 'cash', chart: 'cash', notes: 'cash', comic: 'comic', clap: 'comic', wave: 'wet', sub: 'wet', metal: 'shock', horns: 'shock', vhs: 'rewind', board: 'rewind' };
 const STATUS = {
   glitch: { max: 150, word: '¡GLITCH!', col: '#3ff0ff' },
   cash: { max: 60, word: null, col: '#5effa0' },

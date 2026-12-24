@@ -181,6 +181,14 @@ function drawTorso(ctx, L, tor, bulk, t) {
     ctx.fillStyle = '#f4c20d'; ctx.beginPath(); ctx.moveTo(-2, -tor + 12.5); ctx.lineTo(-6, -tor + 19); ctx.lineTo(-3, -tor + 19); ctx.lineTo(-4, -tor + 23.5); ctx.lineTo(0.5, -tor + 16.5); ctx.lineTo(-2.5, -tor + 16.5); ctx.closePath(); ctx.fill();
     ctx.fillStyle = '#151515'; ctx.fillRect(-10 - b, -2, 21 + 2 * b, 4); ctx.fillStyle = '#bbb'; ctx.fillRect(2, -2, 4, 4);
   }
+  if (L.torso === 'sweater') { // sudadera lisa con figura imposible en relieve
+    ctx.fillStyle = L.shirt; ctx.beginPath(); ctx.ellipse(4, -tor + 1, 5, 2.4, 0, 0, 7); ctx.fill();
+    ctx.strokeStyle = L.topShade; ctx.lineWidth = 1.2;
+    const cx = 2, cy = -tor + 19;
+    ctx.beginPath(); ctx.moveTo(cx - 7, cy - 4); ctx.lineTo(cx + 7, cy - 4); ctx.lineTo(cx, cy + 7); ctx.closePath();
+    ctx.moveTo(cx - 4, cy - 1.5); ctx.lineTo(cx + 4, cy - 1.5); ctx.lineTo(cx, cy + 4); ctx.closePath(); ctx.stroke();
+    ctx.fillStyle = L.cuff; ctx.fillRect(-10 - b, -1, 21 + 2 * b, 4);
+  }
   if (L.scarf) {
     const [y1, y2] = L.scarf;
     ctx.fillStyle = OUT; ctx.fillRect(-10, -tor - 3, 21, 8);
@@ -226,6 +234,12 @@ function drawHead(ctx, L, x, y, r, ang, expr, t) {
   } else if (L.head === 'jc') {
     ctx.fillStyle = 'rgba(255,255,255,0.55)'; ctx.beginPath(); ctx.ellipse(1, -r * 0.62, 4.5, 2.2, -0.2, 0, 7); ctx.fill();
     ctx.fillStyle = L.hair; ctx.fillRect(-r * 0.75, -2, 4, 5);
+  } else if (L.head === 'dario') { // corte champiñón: casco redondo y flequillo recto hasta las cejas
+    const dome = (pad) => { ctx.beginPath(); ctx.moveTo(-r - 1 - pad, 1); ctx.quadraticCurveTo(-r - 2 - pad, -r - 3 - pad, 1, -r - 4.5 - pad); ctx.quadraticCurveTo(r + 3 + pad, -r - 3 - pad, r + 2 + pad, -4.2 + pad * 0.3); ctx.lineTo(-4, -4.8 + pad * 0.3); ctx.lineTo(-4.5, 1); ctx.closePath(); ctx.fill(); };
+    ctx.fillStyle = OUT; dome(1.4); ctx.fillStyle = L.hair; dome(0);
+    ctx.fillStyle = L.hairHi; for (let i = 0; i < 5; i++) ctx.fillRect(-1 + i * 2.6, -5.8, 1.2, 1.6);
+    ctx.fillRect(-6, -r - 1.5, 6, 1.5);
+    ctx.fillStyle = 'rgba(60,42,30,0.35)'; ctx.fillRect(-r + 0.5, -2, 4.5, 6); // degradado lateral
   } else if (L.head === 'sebas') {
     ctx.fillStyle = OUT; ctx.beginPath(); ctx.moveTo(-r - 1.5, 3); ctx.lineTo(-r - 1, -r * 0.6); ctx.quadraticCurveTo(-2, -r - 4.5, r * 0.75, -r * 0.62); ctx.lineTo(r * 0.9, -3.5); ctx.lineTo(-5, -4); ctx.lineTo(-5, 3); ctx.closePath(); ctx.fill();
     ctx.fillStyle = L.hair; ctx.beginPath(); ctx.moveTo(-r, 2); ctx.lineTo(-r + 0.5, -r * 0.6); ctx.quadraticCurveTo(-2, -r - 3, r * 0.68, -r * 0.6); ctx.lineTo(r * 0.78, -4.5); ctx.lineTo(-4, -5); ctx.lineTo(-4, 2); ctx.closePath(); ctx.fill();
@@ -233,11 +247,13 @@ function drawHead(ctx, L, x, y, r, ang, expr, t) {
   }
   // barba
   const bd = L.beard, big = L.head === 'jc';
+  if (bd) {
   ctx.fillStyle = OUT; ctx.beginPath();
   ctx.moveTo(-4.5, 1); ctx.quadraticCurveTo(-3, r + (big ? 6 : 3), 4, r + (big ? 6.5 : 2.5)); ctx.quadraticCurveTo(r + 1.5, r * 0.7, r + 1.4, 2.5); ctx.lineTo(r - 1, 2.5); ctx.lineTo(-1.5, 1); ctx.closePath(); ctx.fill();
   ctx.fillStyle = bd; ctx.beginPath();
   ctx.moveTo(-3.5, 1.5); ctx.quadraticCurveTo(-2, r + (big ? 4.5 : 1.8), 4, r + (big ? 5 : 1.2)); ctx.quadraticCurveTo(r, r * 0.65, r + 0.2, 3.6); ctx.lineTo(r - 2, 3.4); ctx.lineTo(-1, 2); ctx.closePath(); ctx.fill();
   ctx.fillStyle = bd; ctx.fillRect(r - 5, 2.6, 7, 2.4); // bigote
+  }
   // boca
   if (expr === 'win') { ctx.fillStyle = OUT; ctx.fillRect(r - 5, 5, 6, 3.5); ctx.fillStyle = '#fff'; ctx.fillRect(r - 4.5, 5.2, 5, 1.5); }
   else if (expr === 'hurt' || expr === 'ko') { ctx.fillStyle = OUT; ctx.beginPath(); ctx.ellipse(r - 2, 6.5, 1.8, 2.2, 0, 0, 7); ctx.fill(); }
@@ -582,6 +598,32 @@ function drawProjectile(ctx, p, t) {
     ctx.fillStyle = '#e8423a'; ctx.fillRect(-12, -8, 24, 5);
     ctx.fillStyle = '#ddd'; ctx.beginPath(); ctx.arc(-7, 3, 4, 0, 7); ctx.arc(7, 3, 4, 0, 7); ctx.fill();
     ctx.fillStyle = '#262626'; ctx.fillRect(-8, 2, 2, 2); ctx.fillRect(6, 2, 2, 2);
+  } else if (k === 'chess' || k === 'book') { // caballo de ajedrez girando (Darío) o libro volando
+    for (let i = 1; i < 5; i++) { ctx.globalAlpha = 0.45 - i * 0.09; ctx.fillStyle = i % 2 ? '#fff' : '#222'; ctx.fillRect(-i * 9 - 8, -4, 8, 8); }
+    ctx.globalAlpha = 1; ctx.rotate(Math.sin(t * 0.3) * 0.25);
+    if (k === 'book') {
+      const fl = Math.sin(t * 0.6) * 6;
+      ctx.fillStyle = OUT; ctx.fillRect(-16, -12, 32, 22); ctx.fillStyle = '#d81e2c'; ctx.fillRect(-15, -11, 14, 20); ctx.fillRect(1, -11, 14, 20);
+      ctx.fillStyle = '#fff8e0'; ctx.beginPath(); ctx.moveTo(0, -10); ctx.lineTo(13, -10 - fl * 0.3); ctx.lineTo(13, 8); ctx.lineTo(0, 8); ctx.fill();
+      ctx.fillStyle = '#999'; for (let j = 0; j < 4; j++) ctx.fillRect(3, -6 + j * 4, 8, 1);
+    } else {
+      ctx.fillStyle = OUT; ctx.beginPath(); ctx.moveTo(-11, 15); ctx.lineTo(11, 15); ctx.lineTo(9, 9); ctx.lineTo(5, 6); ctx.lineTo(6, -3); ctx.lineTo(12, 1); ctx.lineTo(14, -5);
+      ctx.lineTo(6, -15); ctx.lineTo(-2, -17); ctx.lineTo(-8, -10); ctx.lineTo(-7, 6); ctx.lineTo(-9, 9); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#f4f0e6'; ctx.beginPath(); ctx.moveTo(-9, 13); ctx.lineTo(9, 13); ctx.lineTo(7, 9); ctx.lineTo(3, 6); ctx.lineTo(4, -4); ctx.lineTo(11, 0); ctx.lineTo(12, -5);
+      ctx.lineTo(5, -13); ctx.lineTo(-2, -15); ctx.lineTo(-6, -9); ctx.lineTo(-5, 6); ctx.lineTo(-7, 9); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = OUT; ctx.fillRect(2, -9, 2, 2);
+    }
+  } else if (k === 'sevilla') { // ola roja y blanca (super de Darío)
+    const hgt = p.h;
+    for (let i = 0; i < 6; i++) {
+      ctx.fillStyle = i % 2 ? '#ffffff' : '#d81e2c';
+      ctx.beginPath(); ctx.moveTo(-50, 0);
+      ctx.quadraticCurveTo(-30, -hgt * (1 - i * 0.13), 20 - i * 4, -hgt * (1 - i * 0.14));
+      ctx.quadraticCurveTo(46 - i * 6, -hgt * (0.85 - i * 0.12), 30 - i * 5, -hgt * (0.6 - i * 0.08));
+      ctx.lineTo(40 - i * 4, 0); ctx.closePath(); ctx.fill();
+    }
+    ctx.fillStyle = '#f4c20d'; for (let i = 0; i < 9; i++) { ctx.beginPath(); ctx.arc(24 + Math.sin(t * 0.3 + i) * 6, -hgt + 10 + i * 10, 2.5 + (i % 3), 0, 7); ctx.fill(); }
+    ctx.scale(p.dir, 1); comicText(ctx, '¡NERVIÓN!', 0, -hgt - 12, 9, '#fff');
   } else if (k === 'ai') { // rayo de red neuronal (super de Luis)
     const len = p.len;
     const fl = 1 + Math.sin(t * 0.8) * 0.08, hh = p.h / 2 * fl;

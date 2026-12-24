@@ -23,7 +23,7 @@ const Audio8 = (() => {
   }
   // ── ficheros grabados ──
   const SFX_FILES = ['hitLight', 'hitHeavy', 'block', 'whoosh', 'land', 'special', 'superStart', 'superHit', 'ko', 'bell', 'coin', 'counter', 'proj', 'projEuro', 'projComic', 'projMetal', 'crowd'];
-  const VOICE_FILES = ['asalto1', 'asalto2', 'asalto3', 'asaltofinal', 'aluchar', 'ko', 'tiempo', 'empate', 'gana_luis', 'gana_jc', 'gana_sebas', 'luis', 'jc', 'sebas', 'contra', 'bonus', 'fase', 'cuidado', 'gameover', 'salvo', 'titulo'];
+  const VOICE_FILES = ['asalto1', 'asalto2', 'asalto3', 'asaltofinal', 'aluchar', 'ko', 'tiempo', 'empate', 'gana_luis', 'gana_jc', 'gana_sebas', 'gana_dario', 'luis', 'jc', 'sebas', 'dario', 'contra', 'bonus', 'fase', 'cuidado', 'gameover', 'salvo', 'titulo'];
   const bufs = {}; let loading = false;
   function loadFiles() {
     if (loading || !ctx || location.protocol === 'file:') return; loading = true;
@@ -165,7 +165,7 @@ const Audio8 = (() => {
   // ── Locutor: síntesis de voz del navegador si existe (opcional) ──
   const norm = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[¡!¿?.,]/g, '').replace(/\s+/g, ' ').trim();
   const LINES = { 'asalto uno': 'asalto1', 'asalto dos': 'asalto2', 'asalto tres': 'asalto3', 'asalto final': 'asaltofinal', 'a luchar': 'aluchar', 'k o': 'ko', 'ko': 'ko',
-    'tiempo': 'tiempo', 'empate': 'empate', 'gana luis': 'gana_luis', 'gana juan carlos': 'gana_jc', 'gana sebas': 'gana_sebas', 'luis': 'luis', 'juan carlos': 'jc', 'sebas': 'sebas',
+    'tiempo': 'tiempo', 'empate': 'empate', 'gana luis': 'gana_luis', 'gana juan carlos': 'gana_jc', 'gana sebas': 'gana_sebas', 'gana dario': 'gana_dario', 'dario': 'dario', 'luis': 'luis', 'juan carlos': 'jc', 'sebas': 'sebas',
     'bonus': 'bonus', 'fase superada': 'fase', 'cuidado': 'cuidado', 'fin de la partida': 'gameover', 'malaga esta a salvo': 'salvo', 'seleccion arcade': 'titulo' };
   function sayFile(text) {
     const t = norm(text);

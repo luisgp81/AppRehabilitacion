@@ -82,6 +82,33 @@ const CHARS = [
       win: ['Rebobina y vuelve a intentarlo... si te queda cinta.', 'Esto no lo arregla ni el montaje del director.', 'Devuélvela antes del lunes o te cobro recargo.', 'Más metal que una cuchara en el microondas.'],
     },
   },
+  {
+    id: 'dario', name: 'DARÍO', title: 'EL GRAN MAESTRO', color: '#d81e2c',
+    bio: 'El sobrino. Ajedrecista, sevillista y de matrícula de honor. Piensa tres jugadas por delante y se lee tres libros por semana.',
+    style: 'Técnico',
+    stats: { hp: 980, walkF: 3.1, walkB: 2.6, jumpV: 12.0, jumpX: 3.6, power: 0.97, projSpeed: 6.6, rushSpeed: 7.4 },
+    look: {
+      height: 1.72, scale: 1.53, bulk: -1, head: 'dario',
+      skin: '#ecc2a2', skinShade: '#c39272', hair: '#3a2a1f', hairHi: '#5f4634', beard: null, brow: '#3a2a1f',
+      top: '#a9c2d6', topShade: '#86a1b8', shirt: '#f5f5f5', tie: null, band: null,
+      sleeve: '#a9c2d6', forearm: '#a9c2d6', cuff: '#93aec4',
+      pants: '#b8ab8e', pantsShade: '#968b72', shoe: '#f2f2f2', sole: '#cfcfcf', torso: 'sweater',
+    },
+    alt: { top: '#f4f4f4', topShade: '#d4d4d4', sleeve: '#f4f4f4', forearm: '#f4f4f4', cuff: '#d81e2c', pants: '#1b1b1b', pantsShade: '#0d0d0d', shoe: '#d81e2c' },
+    moves: {
+      proj: { name: 'GAMBITO DE DAMA', fx: 'chess', text: '¡JAQUE!' },
+      dp: { name: 'MATRÍCULA DE HONOR', fx: 'grade', text: '¡UN 10!' },
+      rush: { name: 'SALTO DEL CABALLO', fx: 'knight', style: 'knight', text: '¡EN L!' },
+      super: { name: '¡NERVIÓN EN PIE!', kind: 'wave', fx: 'sevilla', text: '¡ARSA!' },
+      super2: { name: 'BIBLIOTECA VOLADORA', fx: 'book', text: '¡A LEER!' },
+      ultra: { name: 'JAQUE MATE DEL PASTOR', fx: 'chess', theme: 'chess' },
+      remate: { name: 'APROBADO GENERAL', fx: 'grade', text: '¡SOBRESALIENTE!' },
+    },
+    quotes: {
+      intro: ['Ya he calculado esta partida. Pierdes en doce jugadas.', 'Tío, esto me lo he estudiado. Tú no.', 'Deberes hechos. Ahora vas tú.'],
+      win: ['Jaque mate. Y sin despeinar el flequillo.', 'Te pongo un 3. Y porque has venido.', 'Un peón tiene más jugadas que tú.', '¡Y el Sevilla, campeón! Bueno, y yo también.'],
+    },
+  },
 ];
 
 const KO_WORDS = ['¡ZAS!', '¡PAM!', '¡PUM!', '¡CRAC!', '¡ZOK!', '¡BAM!'];

@@ -87,7 +87,7 @@ async function main() {
     await p.step(20);
     const s = await p.g(() => ({ screen: SA.game.screen, n: SA.CHARS.length, ids: SA.CHARS.map(c => c.id) }));
     assert(s.screen === 'title', 'pantalla inicial ' + s.screen);
-    assert(s.n === 3 && s.ids.join() === 'luis,jc,sebas', 'personajes ' + s.ids);
+    assert(s.n === 4 && s.ids.join() === 'luis,jc,sebas,dario', 'personajes ' + s.ids);
     await p.shot('t01-title');
     assert(p.errs.length === 0, p.errs.join('; '));
     await p.close();
@@ -133,7 +133,7 @@ async function main() {
     await page.close();
   });
 
-  await test('Menús: opciones (persisten), controles (4 páginas) y volver', async open => {
+  await test('Menús: opciones (persisten), controles (5 páginas) y volver', async open => {
     const p = await open();
     await p.step(5); await p.tap('Enter');
     for (let i = 0; i < 6; i++) await p.tap('KeyS');
@@ -147,7 +147,7 @@ async function main() {
     assert(await p.g(() => SA.game.screen) === 'menu', 'no vuelve al menú');
     await p.tap('KeyS'); await p.tap('Enter');
     assert(await p.g(() => SA.game.screen) === 'controls', 'no entra en controles');
-    for (let i = 0; i < 4; i++) { await p.shot('t03-controls-' + i); await p.tap('KeyD'); }
+    for (let i = 0; i < 5; i++) { await p.shot('t03-controls-' + i); await p.tap('KeyD'); }
     assert(await p.g(() => SA.game.ctlPage) === 0, 'paginación de controles');
     await p.tap('Escape');
     assert(await p.g(() => SA.game.screen) === 'menu', 'no vuelve desde controles');
@@ -347,10 +347,10 @@ async function main() {
     });
   }
 
-  await test('Arcade completo: ganar 2 combates y ver el final', async open => {
+  await test('Arcade completo: ganar 3 combates y ver el final', async open => {
     const p = await open();
     await toFight(p, 1, [0]);
-    for (let stage = 0; stage < 2; stage++) {
+    for (let stage = 0; stage < 3; stage++) {
       for (let round = 0; round < 2; round++) {
         // se deja al rival a 1 de vida y se remata con un proyectil
         await p.g(() => { SA.game.f2.hp = 1; SA.game.f2.invuln = 0; SA.game.ai[1].level = 'dummy'; });
@@ -365,7 +365,7 @@ async function main() {
       }
       assert(await p.g(() => SA.game.screen) === 'result', 'no llega a resultado en stage ' + stage);
       await p.step(45); await p.tap('Enter');
-      if (stage === 0) await waitFight(p);
+      if (stage < 2) await waitFight(p);
     }
     assert(await p.g(() => SA.game.screen) === 'ending', 'no muestra final: ' + await p.g(() => SA.game.screen));
     await p.step(70); await p.shot('t12-ending');
@@ -496,7 +496,7 @@ async function main() {
     assert(await p.g(() => SA.game.screen === 'vs' && !!SA.game.f2), 'no llega al primer combate');
     await p.shot('t23-historia-vs');
     // saltar al capítulo final: la sombra
-    await p.g(() => { const g = SA.game; g.ladder.stage = 2; Story.fight(g); });
+    await p.g(() => { const g = SA.game; g.ladder.stage = g.ladder.opps.length - 1; Story.fight(g); });
     for (let i = 0; i < 40 && (await p.g(() => SA.game.screen)) === 'story'; i++) { await p.tap('KeyJ', 2, 14); }
     const sh = await p.g(() => ({ shadow: SA.game.f2.shadow, same: SA.game.f2.ch.id === SA.game.f1.ch.id, hp: SA.game.f2.maxHp }));
     assert(sh.shadow && sh.same && sh.hp > 1000, 'la sombra no se prepara: ' + JSON.stringify(sh));

@@ -51,19 +51,20 @@ const Screens = {
     }
     ctx.restore();
     // los tres retratos entrando en paneles inclinados
-    const order = [1, 0, 2]; // JC, Luis, Sebas (Luis en el centro)
+    const order = [1, 0, 3, 2]; // JC, Luis, Darío, Sebas
+    const n = order.length, step = W / n, hw = step * 0.55;
     order.forEach((ci, k) => {
       const ch = CHARS[ci], k0 = Math.min(1, Math.max(0, (t - k * 10) / 30)), e = 1 - Math.pow(1 - k0, 3);
-      const cx = 120 + k * 200, off = (1 - e) * (k === 1 ? 0 : k === 0 ? -260 : 260), drop = k === 1 ? (1 - e) * 200 : 0;
+      const mid = k > 0 && k < n - 1, cx = step / 2 + k * step, off = (1 - e) * (mid ? 0 : k === 0 ? -260 : 260), drop = mid ? (1 - e) * 200 : 0;
       ctx.save();
-      ctx.beginPath(); ctx.moveTo(cx - 110 + off + 30, 150 + drop); ctx.lineTo(cx + 110 + off + 30, 150 + drop); ctx.lineTo(cx + 110 + off - 30, H); ctx.lineTo(cx - 110 + off - 30, H); ctx.closePath();
+      ctx.beginPath(); ctx.moveTo(cx - hw + off + 30, 150 + drop); ctx.lineTo(cx + hw + off + 30, 150 + drop); ctx.lineTo(cx + hw + off - 30, H); ctx.lineTo(cx - hw + off - 30, H); ctx.closePath();
       const gr = ctx.createLinearGradient(0, 150, 0, H); gr.addColorStop(0, ch.color); gr.addColorStop(1, '#0c0718');
       ctx.globalAlpha = 0.85; ctx.fillStyle = gr; ctx.fill(); ctx.globalAlpha = 1; ctx.clip();
-      this.speedLines(ctx, cx - 160 + off, 150, cx + 160 + off, H, t, k === 2 ? -1 : 1);
-      this.portrait(ctx, ch, cx + off, H + drop, 230, k === 2, {});
+      this.speedLines(ctx, cx - 160 + off, 150, cx + 160 + off, H, t, k >= n / 2 ? -1 : 1);
+      this.portrait(ctx, ch, cx + off, H + drop, 215, k >= n / 2, {});
       ctx.restore();
       ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.globalAlpha = e;
-      ctx.beginPath(); ctx.moveTo(cx - 110 + off + 30, 150 + drop); ctx.lineTo(cx + 110 + off + 30, 150 + drop); ctx.stroke(); ctx.globalAlpha = 1;
+      ctx.beginPath(); ctx.moveTo(cx - hw + off + 30, 150 + drop); ctx.lineTo(cx + hw + off + 30, 150 + drop); ctx.stroke(); ctx.globalAlpha = 1;
       if (e >= 1) txt(ctx, ch.name.split(' ')[0], cx, H - 16, 9, '#fff');
     });
     // logo

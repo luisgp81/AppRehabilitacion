@@ -9,6 +9,12 @@
 
 // Frases de rivalidad por pareja (orden alfabético de ids: jc, luis, sebas); [lo que dice el 1.º, respuesta del 2.º]
 const RIVALRY = {
+  'dario-jc': [['Tito Juan Carlos, en ajedrez eso se llama dejar la defensa colgada.', '¡Niño! Que yo te regalé tu primer cómic.'],
+               ['Un sevillista contra un cadista. Esto acaba en goleada.', 'Ojú, el chiquillo viene crecido.']],
+  'dario-luis': [['Tito, he calculado tu jugada. Y no te va a gustar.', 'Darío, cuidado: tu tío controla la hipoteca de tu flequillo.'],
+                 ['Te voy a poner un suspenso en defensa.', '¡Respeta a tus mayores! Y a su comité de riesgos.']],
+  'dario-sebas': [['Sebas, eso de los VHS lo estudié en Historia.', '¿En Historia? ¡Si fue antes de ayer!'],
+                  ['Mientras rebobinas, yo ya he leído el libro.', 'El libro nunca supera a la peli de los 80, chaval.']],
   'jc-luis': [['Luis, hoy no te salva ni el comité de riesgos.', 'Juan Carlos, te hago una tasación: tu calva vale menos que tu defensa.'],
               ['¿Otra vez con traje? Vas a sudar la hipoteca.', 'Tranquilo, te ofrezco una carencia de dos asaltos.']],
   'jc-sebas': [['Sebas, esta peli ya la he visto y pierdes tú.', 'Spoiler: el calvo cae en el segundo acto.'],

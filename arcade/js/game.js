@@ -171,7 +171,7 @@ class Game {
   // ── CONTROLES ──
   upd_controls() {
     const i = this.menuInput();
-    if (i.left || i.right) { this.ctlPage = (this.ctlPage + (i.right ? 1 : 3)) % 4; Audio8.play('select'); }
+    if (i.left || i.right) { this.ctlPage = (this.ctlPage + (i.right ? 1 : 4)) % 5; Audio8.play('select'); }
     if (i.back || i.ok) { Audio8.play('back'); this.go(this.ctlReturn || 'menu'); this.ctlReturn = null; }
   }
   draw_controls(ctx) {
@@ -201,8 +201,8 @@ class Game {
       ];
       rows.forEach((r, i) => { const y = 60 + i * 23; txt(ctx, r[0], 60, y, 8, '#fff', 'left', false); txt(ctx, r[1], 590, y, 8, '#9bf0ff', 'right', false); });
     } else {
-      const list = pg === 2 ? [CHARS[0], CHARS[1]] : [CHARS[2]];
-      comicText(ctx, 'GOLPES POR PERSONAJE', W / 2, 26, 16, '#f4c20d');
+      const list = pg === 2 ? [CHARS[0], CHARS[1]] : pg === 3 ? [CHARS[2], CHARS[3]] : [];
+      if (list.length) comicText(ctx, 'GOLPES POR PERSONAJE', W / 2, 26, 16, '#f4c20d');
       list.forEach((c, i) => {
         const y0 = 58 + i * 140;
         txt(ctx, c.name + ' · ' + c.title + ' · ' + c.style.toUpperCase(), 40, y0, 9, c.color, 'left');
@@ -210,16 +210,16 @@ class Game {
         [['PROYECTIL', mv.proj.name], ['ANTIAÉREO', mv.dp.name], ['EMBESTIDA', mv.rush.name], ['REMATE', mv.remate.name], ['SUPER 1', mv.super.name], ['SUPER 2', mv.super2.name], ['GOLPE FINAL', mv.ultra.name]]
           .forEach((r, j) => { txt(ctx, r[0], 56, y0 + 20 + j * 15, 7, '#cfc6ff', 'left', false); txt(ctx, r[1], 600, y0 + 20 + j * 15, 7, j === 6 ? '#f4c20d' : '#fff', 'right', false); });
       });
-      if (pg === 3) {
-        const lines = wrap(ctx, 'Luis: equilibrado. Juan Carlos: más vida y daño, más lento. Sebas: rápido y saltarín, menos vida.', 560, 8);
-        lines.forEach((l, j) => txt(ctx, l, W / 2, 200 + j * 14, 8, '#9bf0ff', 'center', false));
+      if (pg === 4) {
+        const lines = wrap(ctx, 'Luis: equilibrado. Juan Carlos: más vida y daño, más lento. Sebas: rápido y saltarín, menos vida. Darío: técnico, ágil y con buen alcance.', 560, 8);
+        lines.forEach((l, j) => txt(ctx, l, W / 2, 60 + j * 14, 8, '#9bf0ff', 'center', false));
         comicText(ctx, 'TÉCNICAS AVANZADAS', W / 2, 238, 11, '#f4c20d');
         [['AGARRE', 'Adelante/atrás + PUÑO de cerca (escapa con PUÑO)'], ['PARADA PERFECTA', 'Toca ATRÁS justo antes del golpe'],
          ['CONTRAATAQUE', 'ESPECIAL mientras bloqueas (media barra)'], ['CARGA DE ENERGÍA', 'Mantén PUÑO + PATADA'], ['DESESPERACIÓN', 'Con poca vida, el SUPER pega más']]
           .forEach((r, j) => { txt(ctx, r[0], 40, 258 + j * 15, 7, '#ff9b6b', 'left', false); txt(ctx, r[1], 600, 258 + j * 15, 7, '#fff', 'right', false); });
       }
     }
-    txt(ctx, `PÁGINA ${pg + 1}/4 · IZQ/DER PASAR · ESC VOLVER`, W / 2, 344, 7, '#bbb', 'center', false);
+    txt(ctx, `PÁGINA ${pg + 1}/5 · IZQ/DER PASAR · ESC VOLVER`, W / 2, 344, 7, '#bbb', 'center', false);
   }
 
   // ── SELECCIÓN ──
@@ -233,8 +233,9 @@ class Game {
     const i = this.menuInput();
     const solo = this.mode !== 'versus';
     const moveCur = (s, inp) => {
-      if (inp.left) { s.idx = (s.idx + 2) % 3; Audio8.play('select'); }
-      if (inp.right) { s.idx = (s.idx + 1) % 3; Audio8.play('select'); }
+      const n = CHARS.length;
+      if (inp.left) { s.idx = (s.idx + n - 1) % n; Audio8.play('select'); }
+      if (inp.right) { s.idx = (s.idx + 1) % n; Audio8.play('select'); }
     };
     if (solo) {
       const s = this.sel[this.selStep];
@@ -245,7 +246,7 @@ class Game {
         if (this.mode === 'arcade') { this.beginArcade(); return; }
         if (this.mode === 'historia') { Story.begin(this, s.idx); return; }
         if (this.mode === 'calle') { this.beginCalle(s.idx); return; }
-        if (this.selStep === 0) { this.selStep = 1; this.sel[1].idx = (s.idx + 1) % 3; }
+        if (this.selStep === 0) { this.selStep = 1; this.sel[1].idx = (s.idx + 1) % CHARS.length; }
         else { this.beginMatch(this.sel[0].idx, this.sel[1].idx); return; }
       }
       if (i.back) { Audio8.play('back'); if (this.selStep === 1) { this.selStep = 0; this.sel[0].done = false; } else this.go('menu'); }
@@ -269,7 +270,7 @@ class Game {
     const lbl = solo && !['arcade', 'calle', 'historia'].includes(this.mode) ? (this.selStep === 0 ? (this.mode === 'training' ? 'TÚ' : 'CPU 1') : (this.mode === 'training' ? 'SPARRING' : 'CPU 2')) : null;
     // tarjetas
     CHARS.forEach((ch, k) => {
-      const x = 200 + k * 80, y = 262;
+      const x = W / 2 + (k - (CHARS.length - 1) / 2) * 80, y = 262;
       ctx.fillStyle = '#120a24'; ctx.fillRect(x - 34, y - 34, 68, 68);
       drawPortrait(ctx, ch.look, x, y, 64, 1, this.frame);
       ctx.strokeStyle = '#4b3a78'; ctx.lineWidth = 2; ctx.strokeRect(x - 34, y - 34, 68, 68);
@@ -278,7 +279,7 @@ class Game {
     this.sel.forEach((s, side) => {
       if (solo && side !== this.selStep && !s.done) return;
       if (['arcade', 'calle', 'historia'].includes(this.mode) && side === 1) return;
-      const x = 200 + s.idx * 80, y = 262;
+      const x = W / 2 + (s.idx - (CHARS.length - 1) / 2) * 80, y = 262;
       const col = side === 0 ? '#e8423a' : '#2f7bf0';
       if (!s.done || Math.floor(this.frame / 6) % 2 || true) { ctx.strokeStyle = col; ctx.lineWidth = 4; ctx.strokeRect(x - 36 + side * 2, y - 36 + side * 2, 72 - side * 4, 72 - side * 4); }
       txt(ctx, solo ? (side === 0 ? '1P' : '2P') : (side === 0 ? '1P' : '2P'), x + (side ? 26 : -26), y - 42, 8, col);
@@ -311,7 +312,7 @@ class Game {
 
   beginArcade() {
     const me = this.sel[0].idx;
-    const others = [0, 1, 2].filter(i => i !== me);
+    const others = CHARS.map((c, i) => i).filter(i => i !== me);
     if (RNG() < 0.5) others.reverse();
     this.ladder = { me, opps: others, stage: 0, continues: 0 };
     this.beginMatch(me, others[0]);
@@ -332,7 +333,7 @@ class Game {
     this.vsQuote = [pickR(c1.quotes.intro), pickR(c2.quotes.intro)];
     this.rival = rivalLines(c1, c2);
     // escenario pintado: en historia, el «de casa» del rival; si no, uno al azar
-    const arts = Object.keys(FxArt.escenarios), home = { luis: 'larios', jc: 'estadio', sebas: 'comiccon' };
+    const arts = Object.keys(FxArt.escenarios), home = { luis: 'larios', jc: 'estadio', sebas: 'comiccon', dario: 'gibralfaro' };
     const pick = this.mode === 'historia' && arts.includes(home[c2.id]) ? home[c2.id] : arts.length ? pickR(arts) : null;
     Stage.art = pick ? FxArt.escenarios[pick] : null;
     Audio8.music('fight');
@@ -417,6 +418,13 @@ class Game {
       for (let i = 0; i < 16; i++) { ctx.fillStyle = i % 2 ? '#1f4fb8' : '#f4c20d'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, 800, i * Math.PI / 8, (i + 1) * Math.PI / 8); ctx.fill(); }
       ctx.setTransform(RES, 0, 0, RES, 0, 0); ctx.globalAlpha = 1;
       for (let i = 0; i < 60; i++) { ctx.fillStyle = ['#fff', '#f4c20d', '#1f4fb8', '#e8423a'][i % 4]; ctx.fillRect((i * 37 + t * (1 + i % 3)) % W, (i * 61 + t * (2 + i % 4)) % H, 4, 6); }
+    } else if (u.theme === 'chess') { // tablero gigante y piezas cayendo
+      ctx.globalAlpha = 0.9 * k; const sq = 40, off = (t * 1.5) % (sq * 2);
+      for (let y = -sq * 2; y < H + sq; y += sq) for (let x = -sq * 2; x < W + sq; x += sq) { ctx.fillStyle = ((x + y) / sq) % 2 === 0 ? '#f4f0e6' : '#2a1d14'; ctx.fillRect(x + off, y + off * 0.5, sq, sq); }
+      ctx.fillStyle = 'rgba(216,30,44,0.35)'; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1;
+      ctx.font = '28px serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      const P = ['♞', '♛', '♜', '♝', '♟', '♚'];
+      for (let i = 0; i < 14; i++) { const x = (i * 47 + 20) % W, y = ((t * (3 + i % 3) + i * 71) % (H + 60)) - 30; ctx.fillStyle = i % 2 ? '#fff' : '#111'; ctx.fillText(P[i % 6], x, y); }
     } else {
       ctx.fillStyle = `rgba(20,0,36,${0.88 * k})`; ctx.fillRect(0, 0, W, H);
       ctx.strokeStyle = '#d6b3ff'; ctx.lineWidth = 2;
@@ -560,7 +568,7 @@ class Game {
       } else {
         p.x += p.vx; p.life--;
         if (p.age % 4 === 0) {
-          const kinds = { euro: 'euro', comic: 'star', vhs: 'film', wave: 'bubble', metal: 'bolt' };
+          const kinds = { chess: 'star', book: 'film', sevilla: 'bubble', euro: 'euro', comic: 'star', vhs: 'film', wave: 'bubble', metal: 'bolt' };
           this.fx.icons(p.x - p.dir * 10, GROUND - p.y - (p.kind === 'ground' ? 60 : 0), kinds[p.fx] || 'star', 1);
         }
         if (p.x < -80 || p.x > W + 80) p.life = 0;
@@ -625,7 +633,7 @@ class Game {
     if (m.kind === 'super' && info.last) { this.flashT = Math.max(this.flashT, 5); FxPro.burst(this.fx, sx, sy, true, a.ch.color); }
     FxPro.applyStatus(d, m, dir, this.fx, sx, sy);
     if (heavy || d.combo % 3 === 0) this.fx.word(sx + (RNG() - 0.5) * 30, sy - 22, pickR(heavy ? HEAVY_WORDS : KO_WORDS), pickR(['#f4c20d', '#ff5b7a', '#5effa0', '#9bf0ff']), heavy ? 14 : 11);
-    const iconFor = { euro: 'euro', chart: 'chart', notes: 'note', ai: 'digit', comic: 'star', clap: 'film', sub: 'bubble', wave: 'bubble', vhs: 'film', horns: 'bolt', board: 'star', metal: 'bolt' };
+    const iconFor = { chess: 'star', grade: 'star', knight: 'star', book: 'film', sevilla: 'bubble', euro: 'euro', chart: 'chart', notes: 'note', ai: 'digit', comic: 'star', clap: 'film', sub: 'bubble', wave: 'bubble', vhs: 'film', horns: 'bolt', board: 'star', metal: 'bolt' };
     if (m.fx) { this.fx.icons(sx, sy, iconFor[m.fx] || 'star', m.kind === 'super' ? 3 : 6); if (m.text && info.last !== false && m.kind === 'special') this.fx.word(sx, sy - 44, m.text, '#fff', 10); }
     if (heavy) this.shake(m.kind === 'super' ? 7 : 4);
     if (d.hp <= 0) { this.ko(a, d); return 'hit'; }
@@ -745,6 +753,12 @@ class Game {
       ctx.fillStyle = OUT; roundRect(ctx, -28, -6, 56, 9, 4); ctx.fill();
       ctx.fillStyle = '#e83aa3'; roundRect(ctx, -26, -5, 52, 6, 3); ctx.fill();
       ctx.fillStyle = 'rgba(120,220,255,0.6)'; ctx.fillRect(-26, 3, 52, 3 + Math.random() * 3);
+    } else if (st === 'knight') { // salto en L con un caballo de ajedrez gigante detrás
+      ctx.globalAlpha = 0.85;
+      ctx.fillStyle = '#f4f0e6'; ctx.strokeStyle = OUT; ctx.lineWidth = 3; ctx.beginPath();
+      ctx.moveTo(-34, 0); ctx.lineTo(10, 0); ctx.lineTo(6, -14); ctx.lineTo(-2, -22); ctx.lineTo(0, -44); ctx.lineTo(16, -34); ctx.lineTo(22, -46); ctx.lineTo(4, -70); ctx.lineTo(-14, -74); ctx.lineTo(-28, -56); ctx.lineTo(-24, -20); ctx.lineTo(-30, -12); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.globalAlpha = 1;
+      for (let i = 0; i < 6; i++) { ctx.fillStyle = i % 2 ? '#fff' : '#1a1a1a'; ctx.fillRect(-54 - i * 10, -8, 10, 8); }
     } else if (st === 'spin') {
       if (this.frame % 3 === 0) this.fx.icons(x, y - 70, 'note', 2);
       ctx.strokeStyle = 'rgba(155,240,255,0.6)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(0, -60, 50, 14, 0, 0, 7); ctx.stroke();
@@ -756,6 +770,7 @@ class Game {
     const k = f.move.fx;
     if (k === 'chart') { ctx.strokeStyle = '#5effa0'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x - 30 * f.facing, y + 80); ctx.lineTo(x - 15 * f.facing, y + 50); ctx.lineTo(x - 5 * f.facing, y + 60); ctx.lineTo(x, y); ctx.stroke(); }
     else if (k === 'clap') { ctx.save(); ctx.translate(x, y); ctx.rotate(-0.3 * f.facing); ctx.fillStyle = '#111'; ctx.fillRect(-14, -4, 28, 18); ctx.fillStyle = '#fff'; for (let i = 0; i < 4; i++) ctx.fillRect(-14 + i * 8, -10, 4, 6); ctx.restore(); }
+    else if (k === 'grade') { ctx.save(); ctx.translate(x, y); ctx.rotate(-0.15 * f.facing); ctx.fillStyle = '#fff8e0'; ctx.fillRect(-16, -14, 32, 30); ctx.strokeStyle = OUT; ctx.lineWidth = 2; ctx.strokeRect(-16, -14, 32, 30); comicText(ctx, '10', 0, 2, 13, '#d81e2c'); ctx.restore(); }
     else if (k === 'horns') { if (this.frame % 2 === 0) this.fx.icons(x, y, 'bolt', 1); }
   }
   drawBoxes(ctx, f) {

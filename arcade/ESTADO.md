@@ -112,3 +112,9 @@ node arcade/tests/game.test.cjs       # juego (25 pruebas)
 node arcade/tests/pipeline.test.cjs   # pipeline de fotogramas
 npx http-server -p 8080 .             # y abrir http://localhost:8080/arcade/
 ```
+
+## Darío (4.º luchador)
+- Sobrino de Luis: ajedrez, Sevilla FC, buenas notas, lectura, corte champiñón, sudadera azul claro.
+- Golpes: Gambito de Dama (proyectil), Matrícula de Honor (antiaéreo), Salto del Caballo (embestida), ¡Nervión en pie! (super, ola roja y blanca), Biblioteca Voladora, Jaque Mate del Pastor (golpe final, tablero gigante).
+- Historia propia, rivalidades con los tres, voces del locutor (`v_dario`, `v_gana_dario`), escenario de casa: Gibralfaro.
+- Pendiente: hojas de animación y retrato generados a partir de su foto (ahora usa el muñeco dibujado por código).

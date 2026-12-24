@@ -6,8 +6,9 @@ const STORY = {
   luis: {
     intro: [['luis', 'Viernes, 19:00. Cierre de trimestre... y alguien ha hackeado la Comic Con de Málaga.'],
             ['luis', 'Han robado el trofeo de la «Selección Arcade». Sin trofeo no hay torneo. Y sin torneo, no hay objetivos.'],
-            ['luis', 'Mis dos principales sospechosos: los de siempre.']],
+            ['luis', 'Mis principales sospechosos: los de siempre... y mi sobrino Darío, que últimamente calcula demasiado.']],
     vs: {
+      dario: [['dario', 'Tito, ¿no me irás a acusar a mí? Yo estaba en el torneo de ajedrez.'], ['luis', 'Coartada perfecta. Demasiado perfecta para un chaval de matrícula.'], ['dario', 'Vale. Pero si gano, me subes la paga.']],
       jc: [['luis', 'Juan Carlos. Tu coartada tiene menos solidez que el Cádiz en defensa.'], ['jc', '¿Yo? ¡Si estaba firmando cómics! Bueno... vendiendo. Bueno... mirando.'], ['luis', 'Lo hablamos en el comité. Con los puños.']],
       sebas: [['sebas', 'Luis, esto huele a guion de los 80: el banquero es el villano.'], ['luis', 'En mi película el villano rebobina cintas ajenas sin devolverlas.'], ['sebas', 'Esa multa la recurrí. ¡Y la gané!']],
     },
@@ -17,6 +18,7 @@ const STORY = {
   jc: {
     intro: [['jc', 'La Comic Con sin trofeo es como el Carranza sin cánticos.'], ['jc', 'Alguien se lo ha llevado... y pienso encontrarlo aunque tenga que leerme todos los cómics de la feria.'], ['jc', 'Empezaré por mis amigos. Por si acaso.']],
     vs: {
+      dario: [['jc', 'Darío, tú que eres listo... ¿no habrás escondido el trofeo para estudiarlo?'], ['dario', 'Tito, los trofeos se ganan, no se estudian.'], ['jc', 'Eso suena a algo que diría un culpable con buenas notas.']],
       luis: [['jc', 'Luis, ¿no habrás embargado el trofeo por impago?'], ['luis', 'Te recuerdo que el trofeo no tiene cuenta corriente. Todavía.'], ['jc', 'Eso es exactamente lo que diría un culpable.']],
       sebas: [['sebas', 'Juan Carlos, ese trofeo quedaría genial en mi estantería, entre Terminator y Robocop.'], ['jc', '¡Lo sabía! Confiesa o te hago un plano secuencia en la cara.'], ['sebas', '¡Era una broma! ...Casi.']],
     },
@@ -26,17 +28,30 @@ const STORY = {
   sebas: {
     intro: [['sebas', 'Esto parece el principio de una película de culto de 1987.'], ['sebas', 'Sala de recreativos, neones, un trofeo robado... y yo con un walkman sin pilas.'], ['sebas', 'Toca investigar. Primero, a mis amigos. Siempre son los amigos.']],
     vs: {
+      dario: [['sebas', 'Darío, ¿sabes lo que es un VHS?'], ['dario', 'Sí, lo vi en un museo. Al lado de tus pelis.'], ['sebas', 'Esa no te la paso. ¡A rebobinar a golpes!']],
       luis: [['luis', 'Sebas, tienes cara de saber algo. Y de deberle dinero al videoclub.'], ['sebas', 'Yo solo sé que en los 80 los banqueros siempre eran los malos.'], ['luis', 'Pues hoy el malo va a ser tu ojo morado.']],
       jc: [['jc', 'Sebas, si me dices dónde está el trofeo, te dejo un cómic firmado.'], ['sebas', '¿Firmado por ti? Eso baja su valor de mercado.'], ['jc', 'Ahora sí que te ganas un ¡POW!']],
     },
     shadow: [['sebas', 'Un momento. ¿Esto es un doble? ¿Un clon? ¿Un remake?'], ['sebas*', 'Soy el remake. Con más presupuesto y peores críticas.'], ['sebas', 'Los remakes nunca superan al original. Lo dice la ley del videoclub.']],
     end: 'Sebas vence a su remake y descubre el trofeo en una caja de VHS sin rebobinar. Lo devuelve a la Comic Con... con un recargo por retraso. Esa noche organiza un maratón de pelis de los 80 para los tres.',
   },
+  dario: {
+    intro: [['dario', 'Sábado por la mañana. Torneo de ajedrez ganado, deberes hechos y libro terminado.'],
+            ['dario', 'Y de repente: han robado el trofeo de la «Selección Arcade» en la Comic Con.'],
+            ['dario', 'Los sospechosos: mi tío y sus amigos. Toca jugar esta partida con cabeza.']],
+    vs: {
+      luis: [['dario', 'Tito Luis, las pistas apuntan a tu maletín.'], ['luis', 'En mi maletín solo hay contratos. Y un táper.'], ['dario', 'Eso lo decidirá la partida. Blancas mueven.']],
+      jc: [['jc', 'Darío, ¿qué hace un sevillista en mi feria de cómics?'], ['dario', 'Investigar, tito. Y de paso, ganar.'], ['jc', '¡Este niño me recuerda al Cádiz! Mucha fe... y luego ya veremos.']],
+      sebas: [['sebas', 'Chaval, esto es como Regreso al... bueno, una peli de viajes en el tiempo.'], ['dario', 'Sebas, yo vengo del futuro: tú pierdes.'], ['sebas', '¡Me ha robado la frase! ¡Esto es un remake!']],
+    },
+    shadow: [['dario', '¿Otro yo? ¿Con el flequillo aún más perfecto?'], ['dario*', 'Soy el Darío que no estudió para el examen.'], ['dario', 'Pues entonces ya sé cómo acaba esto: suspendes.']],
+    end: 'Darío vence a su sombra y descubre el trofeo dentro de una caja de ajedrez gigante en Gibralfaro. Se lo lleva a casa, lo pone junto a la bufanda del Sevilla y sigue leyendo. Su tío le sube la paga.',
+  },
 };
 
 const Story = {
   begin(g, me) {
-    const others = [0, 1, 2].filter(i => i !== me);
+    const others = CHARS.map((c, i) => i).filter(i => i !== me);
     g.ladder = { me, opps: [...others, me], stage: 0, continues: 0, story: true };
     this.scene(g, STORY[CHARS[me].id].intro, () => this.fight(g));
   },
@@ -92,7 +107,7 @@ const Story = {
     txt(ctx, shadow ? 'SOMBRA DE ' + ch.name : ch.name, 36, H - 80, 9, shadow ? '#b37bff' : ch.color, 'left');
     wrap(ctx, shown, W - 80, 8).forEach((l, j) => txt(ctx, l, 36, H - 60 + j * 14, 8, '#fff', 'left', false));
     if (s.t >= this.len(text) && Math.floor(g.frame / 20) % 2) txt(ctx, '▶', W - 36, H - 24, 8, '#f4c20d');
-    if (g.ladder) txt(ctx, `MODO HISTORIA · CAPÍTULO ${g.ladder.stage + 1}/3`, W / 2, 16, 7, '#9bf0ff');
+    if (g.ladder) txt(ctx, `MODO HISTORIA · CAPÍTULO ${g.ladder.stage + 1}/${g.ladder.opps.length}`, W / 2, 16, 7, '#9bf0ff');
     txt(ctx, 'ENTER/J: SEGUIR · ESC: SALIR', W - 24, 16, 6, '#bbb', 'right', false);
   },
 };

@@ -735,7 +735,7 @@ class Calle {
     FxPro.impact(fx, sx, sy, heavy, a.isPlayer ? a.ch.color : '#ff9b6b', a.isPlayer ? a.ch.id : null, isSpecial);
     if (a.isPlayer && !toPlayer) FxPro.applyStatus(d, m, dir, fx, sx, sy);
     if (heavy || d.recent % 3 === 0) fx.word(sx + (RNG() - 0.5) * 24, sy - 18, pickR(heavy ? HEAVY_WORDS : KO_WORDS), pickR(['#f4c20d', '#ff5b7a', '#5effa0', '#9bf0ff']), heavy ? 12 : 9);
-    const iconFor = { euro: 'euro', chart: 'chart', notes: 'note', ai: 'digit', comic: 'star', clap: 'film', sub: 'bubble', wave: 'bubble', vhs: 'film', horns: 'bolt', board: 'star', metal: 'bolt' };
+    const iconFor = { chess: 'star', grade: 'star', knight: 'star', book: 'film', sevilla: 'bubble', euro: 'euro', chart: 'chart', notes: 'note', ai: 'digit', comic: 'star', clap: 'film', sub: 'bubble', wave: 'bubble', vhs: 'film', horns: 'bolt', board: 'star', metal: 'bolt' };
     if (m.fx && (m.kind === 'special' || m.kind === 'super')) fx.icons(sx, sy, iconFor[m.fx] || 'star', 4);
     if (heavy) this.shake(m.kind === 'super' ? 5 : 3);
     this.hitstop = m.kind === 'super' ? 3 : heavy ? 8 : 5;
