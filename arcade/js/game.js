@@ -1042,7 +1042,12 @@ function accessGate() {
     window.addEventListener('pointerdown', goFull, { once: true });
   }
   // App instalable y sin conexión
-  if (!TEST && 'serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
+  if (!TEST && 'serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+    // si llega una versión nueva del juego, se recarga una vez para usarla ya (no en la siguiente apertura)
+    const had = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (had && !window.__swReload) { window.__swReload = true; location.reload(); } });
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => r.update()).catch(() => {});
+  }
   window.addEventListener('error', e => game.errors.push(String(e.message)));
 
   window.SA.ready = false;
